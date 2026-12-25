@@ -141,12 +141,12 @@
     const rec = { ...hasilPerSoal(), t: Date.now(), paket: state.paket, materi: state.materi, by: Object.fromEntries(Object.keys(by).map((k) => [k, { s: by[k].s, m: by[k].m, n: by[k].n }])), weak };
     window.RIWAYAT.tambah(rec);
   }
-  const { UJIAN, nilaiTes, jepit, butuh, perBab, kuatLemah } = window.NILAI;
+  const { UJIAN, MIN_TOTAL, MAX_TOTAL, bagi, nilaiTes, jepit, butuh, perBab, kuatLemah } = window.NILAI;
   const SUBS = ['twk', 'tiu', 'tkp'];
   const LS_TARGET = 'siapTesTarget';
   let target = {};
   try { target = JSON.parse(localStorage.getItem(LS_TARGET) || '{}') || {}; } catch (e) { /* pakai bawaan */ }
-  let semuaRiwayat = false, petaSoal = null;
+  let semuaRiwayat = false, petaSoal = null, tab = 'latihan';
 
   function soalById() {
     if (petaSoal) return petaSoal;
@@ -173,24 +173,59 @@
     });
     return d;
   }
+  const simpanTarget = () => { try { localStorage.setItem(LS_TARGET, JSON.stringify(target)); } catch (e) { /* abaikan */ } };
+  // Ringkasan nilai sekarang (rata-rata 3 latihan terakhir tiap tes) terhadap target.
+  function ringkas(runs) {
+    const sub = SUBS.map((k) => { const t = jepit(k, target[k]); return { k, t, h: butuh(runs, k, t) }; });
+    const total = sub.reduce((a, x) => a + x.t, 0);
+    const lengkap = sub.every((x) => x.h.rata != null);
+    const kini = lengkap ? sub.reduce((a, x) => a + x.h.rata, 0) : null;
+    const ada = (st) => sub.filter((x) => x.h.status === st);
+    const nama = (l) => l.map((x) => NAMA[x.k]).join(', ');
+    let pesan;
+    if (ada('kosong').length) pesan = 'Kerjakan 1 Simulasi 110 soal untuk melihat nilaimu.';
+    else if (ada('kurang').length) pesan = 'Butuh ' + Math.max(...ada('kurang').map((x) => x.h.lagi)) + ' latihan lagi supaya bisa diperkirakan.';
+    else if (ada('tercapai').length === 3) pesan = 'Target tercapai. Pertahankan!';
+    else if (ada('datar').length) pesan = nama(ada('datar')) + ' belum naik. Ulang bab yang lemah dulu.';
+    else { const n = Math.max(...ada('perkiraan').map((x) => x.h.kali)); pesan = 'Kira-kira ' + (n > 30 ? 'lebih dari 30' : n) + ' latihan lagi menuju target.'; }
+    return { sub, total, kini, pesan };
+  }
+  function cincin(r) {
+    const c = el('div', 'ring'); c.style.setProperty('--p', r.kini == null ? 0 : Math.min(100, Math.round((r.kini / r.total) * 100)));
+    const isi = el('div', 'ring-in'); isi.append(el('b', null, r.kini == null ? '–' : String(r.kini)), el('span', null, 'dari ' + r.total));
+    c.append(isi); return c;
+  }
+  function skorCard(runs) {
+    const r = ringkas(runs);
+    const b = el('button', 'card skor'); b.onclick = () => { tab = 'nilai'; home(); };
+    const teks = el('div'); teks.append(el('div', 'lab', 'Target ' + r.total), el('p', null, r.pesan), el('span', 'skor-go', 'Lihat nilai dan atur target ›'));
+    b.append(cincin(r), teks); return b;
+  }
+  function angka(label, nilai, min, max, simpan) {
+    const inp = el('input'); inp.type = 'number'; inp.value = nilai; inp.min = min; inp.max = max; inp.setAttribute('aria-label', label);
+    inp.onchange = () => { simpan(inp.value); simpanTarget(); home(); };
+    return inp;
+  }
   function targetBox(runs) {
+    const r = ringkas(runs);
     const box = el('section', 'card');
-    box.append(el('h2', null, 'Target nilai'), el('p', 'muted', 'Paling rendah sama dengan batas lulus.'));
-    SUBS.forEach((k) => {
-      const t = jepit(k, target[k]), r = el('div', 'trg');
-      const inp = el('input'); inp.type = 'number'; inp.value = t; inp.min = UJIAN[k].pass; inp.max = UJIAN[k].max; inp.setAttribute('aria-label', 'Target ' + NAMA[k]);
-      inp.onchange = () => { target[k] = jepit(k, inp.value); try { localStorage.setItem(LS_TARGET, JSON.stringify(target)); } catch (e) { /* abaikan */ } home(); };
-      const lab = el('div'); lab.append(el('b', null, NAMA[k]), ' · lulus ' + UJIAN[k].pass + ', maks ' + UJIAN[k].max);
-      const h = butuh(runs, k, t);
-      const pesan = h.status === 'kosong' ? 'Belum ada nilai. Kerjakan Simulasi atau paket ' + NAMA[k] + '.'
-        : h.status === 'kurang' ? 'Rata-rata ' + h.rata + '. Butuh ' + h.lagi + ' latihan lagi supaya bisa diperkirakan.'
-        : h.status === 'tercapai' ? 'Tercapai: rata-rata 3 latihan terakhir ' + h.rata + '.'
-        : h.status === 'datar' ? 'Rata-rata ' + h.rata + ', kurang ' + (t - h.rata) + '. Nilai belum naik, jadi belum bisa diperkirakan. Ulang bab yang lemah dulu.'
-        : 'Rata-rata ' + h.rata + ', kurang ' + (t - h.rata) + '. Kira-kira ' + (h.kali > 30 ? 'lebih dari 30' : h.kali) + ' latihan lagi.';
-      r.append(lab, inp, el('div', 'trg-p' + (h.status === 'tercapai' ? ' kl-ok' : ''), pesan));
-      box.append(r);
+    const atas = el('div', 'skor');
+    const kanan = el('div'); kanan.append(el('div', 'lab', 'Target total'), angka('Target total', r.total, MIN_TOTAL, MAX_TOTAL, (v) => { target = bagi(v); }), el('p', null, r.pesan));
+    atas.append(cincin(r), kanan);
+    box.append(atas, el('p', 'muted', 'Lingkaran: rata-rata 3 latihan terakhir. Target total ' + MIN_TOTAL + ' (batas lulus) sampai ' + MAX_TOTAL + ', otomatis dibagi ke tiap materi. Angka per materi boleh kamu ubah sendiri.'));
+    r.sub.forEach(({ k, t, h }) => {
+      const row = el('div', 'trg');
+      const lab = el('div'); lab.append(el('b', null, NAMA[k]), ' ' + (h.rata == null ? '–' : h.rata) + ' dari target ' + t);
+      // Bar selebar nilai maksimal; garis = batas lulus, segitiga = target.
+      const bar = el('div', 'mbar'); const isi = el('div', 'mbar-f' + (h.rata >= t ? ' ok' : '')); isi.style.width = ((h.rata || 0) / UJIAN[k].max) * 100 + '%';
+      const lulus = el('i', 'garis'); lulus.style.left = (UJIAN[k].pass / UJIAN[k].max) * 100 + '%';
+      const tuju = el('i', 'tuju'); tuju.style.left = (t / UJIAN[k].max) * 100 + '%';
+      bar.append(isi, lulus, tuju);
+      const pesan = h.status === 'kosong' ? 'Belum ada nilai.' : h.status === 'kurang' ? h.lagi + ' latihan lagi supaya bisa diperkirakan.' : h.status === 'tercapai' ? 'Tercapai.' : 'Kurang ' + (t - h.rata) + (h.status === 'datar' ? ', belum naik.' : ', kira-kira ' + (h.kali > 30 ? '30+' : h.kali) + ' latihan lagi.');
+      row.append(lab, angka('Target ' + NAMA[k], t, UJIAN[k].pass, UJIAN[k].max, (v) => { r.sub.forEach((x) => { target[x.k] = x.t; }); target[k] = jepit(k, v); }), bar, el('div', 'trg-p' + (h.status === 'tercapai' ? ' kl-ok' : ''), pesan));
+      box.append(row);
     });
-    box.append(el('p', 'muted', 'Perkiraan kasar dari kenaikan 8 latihan terakhir, bukan jaminan. Mengulang paket yang sama membuat nilai naik karena hafal.'));
+    box.append(el('p', 'muted', 'Garis = batas lulus (TWK 65, TIU 80, TKP 166), segitiga = target. Perkiraan kasar, bukan jaminan; mengulang paket yang sama membuat nilai naik karena hafal.'));
     return box;
   }
   function histBox(runs) {
@@ -235,6 +270,20 @@
     h.append(el('h1', null, 'Siap Tes'), el('p', null, 'Tiap paket soalnya beda, tipenya mirip.'));
     app.append(h);
 
+    const runs = window.RIWAYAT.daftar().filter((r) => !r.parsial);
+    const tabs = el('div', 'tabs');
+    [['latihan', 'Latihan'], ['nilai', 'Nilai saya']].forEach(([k, t]) => {
+      const b = el('button', 'tab' + (tab === k ? ' on' : ''), t); b.setAttribute('aria-pressed', String(tab === k));
+      b.onclick = () => { tab = k; home(); }; tabs.append(b);
+    });
+    app.append(tabs);
+    if (tab === 'nilai') {
+      app.append(targetBox(runs));
+      [kuatLemahBox(runs), histBox(runs)].forEach((b) => { if (b) app.append(b); });
+      return;
+    }
+    app.append(skorCard(runs));
+
     const box = el('section', 'card');
     box.append(el('h2', null, 'Pilih paket'));
     const row = el('div', 'chips');
@@ -277,9 +326,6 @@
     old.append(el('h2', null, 'Menu khusus: Materi lama'), el('p', 'muted', 'Analogi verbal, figural ketidaksamaan, dan soal data cukup sudah tidak ada di kisi-kisi 2026, tetapi tetap di sini untuk belajar. 35 soal, isinya sama untuk semua paket, lengkap dengan pembahasan dan cara cepat.'));
     const ob = el('button', 'ghost', 'Mulai Materi Lama'); ob.onclick = () => { state.materi = 'lama'; startRun(); };
     old.append(ob); app.append(old);
-    const runs = window.RIWAYAT.daftar().filter((r) => !r.parsial);
-    app.append(targetBox(runs));
-    [kuatLemahBox(runs), histBox(runs)].forEach((b) => { if (b) app.append(b); });
     app.append(el('p', 'foot', 'Daftar materi mengikuti KepmenPANRB 674/2026 (Lampiran I huruf F). Soalnya buatan sendiri: figural memakai bentuk sederhana (huruf F), jadi tetap latih juga dengan bank soal bimbel.'));
   }
 

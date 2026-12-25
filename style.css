@@ -184,6 +184,23 @@ button { font: inherit; color: inherit; }
 .kl { margin-top: 12px; font-size: 14px; }
 .kl-ok { color: var(--good); font-size: 14px; }
 .kl-no { color: var(--bad); font-size: 14px; }
+.tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 10px; }
+.tab { padding: 10px; border: 1.5px solid var(--line); border-radius: 99px; background: var(--card); cursor: pointer; font-weight: 650; }
+.tab.on { background: var(--brand); border-color: var(--brand); color: #fff; }
+.skor { display: flex; gap: 16px; align-items: center; width: 100%; text-align: left; }
+button.skor { cursor: pointer; }
+.skor p { margin: 4px 0; font-size: 14px; }
+.skor input { font: inherit; font-size: 24px; font-weight: 700; color: inherit; background: var(--card); border: 1.5px solid var(--line); border-radius: 10px; padding: 4px 10px; width: 110px; margin-top: 4px; }
+.skor-go { color: var(--brand); font-size: 13px; font-weight: 650; }
+.ring { flex: none; width: 112px; height: 112px; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(var(--brand) calc(var(--p) * 1%), var(--line) 0); }
+.ring-in { width: 90px; height: 90px; border-radius: 50%; background: var(--card); display: grid; place-content: center; text-align: center; }
+.ring-in b { font-size: 28px; line-height: 1.1; }
+.ring-in span { font-size: 12px; color: var(--muted); }
+.mbar { grid-column: 1 / -1; position: relative; height: 10px; border-radius: 99px; background: var(--line); margin-bottom: 6px; }
+.mbar-f { height: 100%; border-radius: 99px; background: var(--brand); }
+.mbar-f.ok { background: var(--good); }
+.mbar .garis { position: absolute; top: -3px; width: 2px; height: 16px; background: var(--ink); }
+.mbar .tuju { position: absolute; top: 11px; margin-left: -5px; border: 5px solid transparent; border-top: 0; border-bottom: 7px solid var(--ink); }
 .trg { display: grid; grid-template-columns: 1fr 88px; gap: 6px 12px; align-items: center; margin-top: 14px; font-size: 14px; }
 .trg input { font: inherit; color: inherit; background: var(--card); border: 1.5px solid var(--line); border-radius: 10px; padding: 8px 10px; width: 100%; }
 .trg-p { grid-column: 1 / -1; }

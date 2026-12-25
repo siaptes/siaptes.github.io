@@ -10,6 +10,18 @@
   };
   const jepit = (sub, v) => Math.min(UJIAN[sub].max, Math.max(UJIAN[sub].pass, Math.round(Number(v)) || UJIAN[sub].pass));
 
+  const SUBS = ['twk', 'tiu', 'tkp'];
+  const MIN_TOTAL = SUBS.reduce((a, k) => a + UJIAN[k].pass, 0), MAX_TOTAL = SUBS.reduce((a, k) => a + UJIAN[k].max, 0);
+  // Bagi target total ke tiap tes: mulai dari batas lulus, kelebihannya sebanding ruang menuju nilai maksimal.
+  function bagi(total) {
+    const t = Math.min(MAX_TOTAL, Math.max(MIN_TOTAL, Math.round(Number(total)) || MIN_TOTAL));
+    const jatah = SUBS.map((k) => ((t - MIN_TOTAL) * (UJIAN[k].max - UJIAN[k].pass)) / (MAX_TOTAL - MIN_TOTAL));
+    const bulat = jatah.map(Math.floor);
+    let sisa = t - MIN_TOTAL - bulat.reduce((a, b) => a + b, 0);
+    jatah.map((x, i) => [x - bulat[i], i]).sort((a, b) => b[0] - a[0]).forEach(([, i]) => { if (sisa > 0) { bulat[i]++; sisa--; } });
+    return Object.fromEntries(SUBS.map((k, i) => [k, UJIAN[k].pass + bulat[i]]));
+  }
+
   // Perkiraan jumlah latihan lagi sampai target, dari kenaikan rata-rata 8 latihan terakhir (garis lurus).
   function butuh(runs, sub, target) {
     const v = [...runs].sort((a, b) => a.t - b.t).map((r) => nilaiTes(r, sub)).filter((x) => x != null).slice(-8);
@@ -39,5 +51,5 @@
     return { dinilai: cukup.length, lemah: cukup.filter((x) => x.p < 60), kuat: cukup.filter((x) => x.p >= 75).reverse() };
   };
 
-  window.NILAI = { UJIAN, nilaiTes, jepit, butuh, perBab, kuatLemah };
+  window.NILAI = { UJIAN, MIN_TOTAL, MAX_TOTAL, bagi, nilaiTes, jepit, butuh, perBab, kuatLemah };
 })();
