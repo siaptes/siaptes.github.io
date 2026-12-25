@@ -36,6 +36,7 @@
     'NASIONALISME': [ch('Acuan: tonggak pergerakan nasional', [b('Budi Utomo', '', '1908'), b('Kongres Pemuda II', '', '1928'), b('Proklamasi', '', '1945'), b('Pertempuran Surabaya', '', '10 Nov 1945')], ['', '', ''])],
     'INTEGRITAS': [ch('Pola jawaban berintegritas', [b('Ada pelanggaran', 'q'), b('Tolak dengan sopan'), b('Jelaskan alasannya'), b('Lapor lewat jalur resmi', 'key')], ['', '', ''])],
     'BELA NEGARA': [ch('Pola jawaban bela negara', [b('Tindakan warga'), b('Manfaat nyata bagi bangsa'), b('Ketahanan nasional', 'key')], ['menghasilkan', 'memperkuat'])],
-    'BAHASA INDONESIA': [ch('Acuan: kesalahan yang sering muncul', [b('merubah'), b('mentaati'), b('sistim'), b('aktifitas')], ['', '', '']), ch('Bentuk bakunya', [b('mengubah', 'key'), b('menaati', 'key'), b('sistem', 'key'), b('aktivitas', 'key')], ['', '', ''])],
+    'BAHASA INDONESIA': [['merubah', 'mengubah'], ['mentaati', 'menaati'], ['sistim', 'sistem'], ['aktifitas', 'aktivitas']]
+      .map(([salah, baku], i) => ch(i ? '' : 'Acuan: kata yang sering salah → bentuk baku', [b(salah, 'q'), b(baku, 'key')], [''])),
   };
 })();
