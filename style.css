@@ -155,31 +155,38 @@ button { font: inherit; color: inherit; }
   .mchip { flex: none; min-width: 32px; height: 32px; }
 }
 
-/* Mode gelap */
-@media (prefers-color-scheme: dark) {
-  :root { --bg: #14161c; --card: #1e212a; --ink: #e8eaf0; --muted: #9aa3b5; --line: #343947;
+/* Mode gelap: kelas "gelap" dipasang tema.js */
+:root.gelap { color-scheme: dark; --bg: #14161c; --card: #1e212a; --ink: #e8eaf0; --muted: #9aa3b5; --line: #343947;
     --brand: #e07a7a; --brand-d: #c85f5f; --good: #5fcf8a; --good-bg: #17301f; --bad: #ff8d82; --bad-bg: #3a1f1d; --mid: #f0b24d; --mid-bg: #3a2e14; }
-  .chip, .opt { background: #262a35; }
-  .chip:hover { border-color: #55607a; }
-  .chip.on { background: #3a2226; }
-  .primary { color: #14161c; }
-  .ghost, .mchip, .fb { background: var(--card); }
-  .prog, .bar { background: #343947; }
-  .ltr { background: #353b4a; }
-  .s { background: #353b4a; color: var(--ink); }
-  .s5 { background: var(--good); color: #14161c; } .s4 { background: #2c5a3b; } .s3 { background: #5a4a1c; } .s2 { background: #5a3a22; } .s1 { background: #5a2a26; }
-  .opt.right .ltr, .opt.wrong .ltr, .opt.mid .ltr { color: #14161c; }
-  .fb.good { border-color: #2c5a3b; } .fb.bad { border-color: #6a312d; }
-  .tip { background: #2e2a1a; border-color: #5a4d22; } .tip .lab { color: #e0b84d; }
-  .steps li:not(:last-child)::before { background: #6b5a25; }
-  .steps .num { background: #e0b84d; color: #14161c; }
-  .gloss { color: #d9c88a; }
-  .mchip.sk { background: #2a2e3a; }
-  .vbox, .vseg span { background: #262a35; color: var(--ink); } .vseg span { border-right-color: var(--card); }
-  .vt { background: #343947; }
-  .figwrap, .figopt svg, .viz svg, .fb svg { background: #f6f5f1; border-radius: 8px; }
-  .mchip.ok { border-color: #2c5a3b; } .mchip.no { border-color: #6a312d; } .mchip.md { border-color: #6b5a25; }
-}
+:where(:root.gelap) .chip, :where(:root.gelap) .opt { background: #262a35; }
+:where(:root.gelap) .chip:hover { border-color: #55607a; }
+:where(:root.gelap) .chip.on { background: #3a2226; }
+:where(:root.gelap) .primary { color: #14161c; }
+:where(:root.gelap) .ghost, :where(:root.gelap) .mchip, :where(:root.gelap) .fb { background: var(--card); }
+:where(:root.gelap) .prog, :where(:root.gelap) .bar { background: #343947; }
+:where(:root.gelap) .ltr { background: #353b4a; }
+:where(:root.gelap) .s { background: #353b4a; color: var(--ink); }
+:where(:root.gelap) .s5 { background: var(--good); color: #14161c; }
+:where(:root.gelap) .s4 { background: #2c5a3b; }
+:where(:root.gelap) .s3 { background: #5a4a1c; }
+:where(:root.gelap) .s2 { background: #5a3a22; }
+:where(:root.gelap) .s1 { background: #5a2a26; }
+:where(:root.gelap) .opt.right .ltr, :where(:root.gelap) .opt.wrong .ltr, :where(:root.gelap) .opt.mid .ltr { color: #14161c; }
+:where(:root.gelap) .fb.good { border-color: #2c5a3b; }
+:where(:root.gelap) .fb.bad { border-color: #6a312d; }
+:where(:root.gelap) .tip { background: #2e2a1a; border-color: #5a4d22; }
+:where(:root.gelap) .tip .lab { color: #e0b84d; }
+:where(:root.gelap) .steps li:not(:last-child)::before { background: #6b5a25; }
+:where(:root.gelap) .steps .num { background: #e0b84d; color: #14161c; }
+:where(:root.gelap) .gloss { color: #d9c88a; }
+:where(:root.gelap) .mchip.sk { background: #2a2e3a; }
+:where(:root.gelap) .vbox, :where(:root.gelap) .vseg span { background: #262a35; color: var(--ink); }
+:where(:root.gelap) .vseg span { border-right-color: var(--card); }
+:where(:root.gelap) .vt { background: #343947; }
+:where(:root.gelap) .figwrap, :where(:root.gelap) .figopt svg, :where(:root.gelap) .viz svg, :where(:root.gelap) .fb svg { background: #f6f5f1; border-radius: 8px; }
+:where(:root.gelap) .mchip.ok { border-color: #2c5a3b; }
+:where(:root.gelap) .mchip.no { border-color: #6a312d; }
+:where(:root.gelap) .mchip.md { border-color: #6b5a25; }
 .map { position: relative; }
 .kl { margin-top: 12px; font-size: 14px; }
 .kl-ok { color: var(--good); font-size: 14px; }
@@ -205,3 +212,6 @@ button.skor { cursor: pointer; }
 .trg input { font: inherit; color: inherit; background: var(--card); border: 1.5px solid var(--line); border-radius: 10px; padding: 8px 10px; width: 100%; }
 .trg-p { grid-column: 1 / -1; }
 .trg-soal { font-weight: 650; }
+.tema { display: flex; justify-content: flex-end; gap: 4px; }
+.tema button { padding: 4px 10px; font-size: 13px; border: 1.5px solid var(--line); border-radius: 99px; background: var(--card); cursor: pointer; }
+.tema button.on { border-color: var(--brand); color: var(--brand); font-weight: 650; }

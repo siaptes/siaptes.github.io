@@ -266,6 +266,13 @@
     app.dataset.view = 'home';
     if (['lama', 'tambahan', 'salah'].includes(state.materi)) state.materi = 'all';
     app.replaceChildren();
+    const tm = el('div', 'tema'); tm.setAttribute('aria-label', 'Tema');
+    [['sistem', 'Sistem'], ['terang', 'Terang'], ['gelap', 'Gelap']].forEach(([k, t]) => {
+      const on = window.TEMA.pilihan() === k;
+      const b = el('button', on ? 'on' : '', t); b.setAttribute('aria-pressed', String(on));
+      b.onclick = () => { window.TEMA.pilih(k); home(); }; tm.append(b);
+    });
+    app.append(tm);
     const h = el('header', 'hero');
     h.append(el('h1', null, 'Siap Tes'), el('p', null, 'Tiap paket soalnya beda, tipenya mirip.'));
     app.append(h);
