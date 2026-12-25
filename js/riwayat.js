@@ -16,7 +16,7 @@
       } catch (e) { /* abaikan */ }
     } catch (e) {
       // Di luar artifact (mis. hosting biasa): simpan di peramban ini saja.
-      try { runs = JSON.parse(localStorage.getItem(LS) || '[]'); selesai(); } catch (e2) { runs = []; }
+      try { const isi = JSON.parse(localStorage.getItem(LS) || '[]'); runs = Array.isArray(isi) ? isi.filter((r) => r && typeof r === 'object') : []; selesai(); } catch (e2) { runs = []; }
     }
   }
   function tambah(rec) {

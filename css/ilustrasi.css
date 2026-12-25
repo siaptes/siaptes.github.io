@@ -1,0 +1,40 @@
+/* Ilustrasi pembahasan (HTML dari js/viz.js). */
+.viz { margin: 12px 0 4px; }
+.vblk { margin: 10px 0; overflow-x: auto; }
+.vcap { font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
+.vrow { display: flex; align-items: center; flex-wrap: wrap; gap: 2px; }
+.vbox { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; min-width: 40px; padding: 6px 10px; border: 1.5px solid var(--line); border-radius: 9px; background: var(--card); text-align: center; font-size: 14px; }
+.vbox small { font-size: 10.5px; color: var(--muted); font-weight: 500; line-height: 1.2; }
+.vbox.key { background: var(--good-bg); border-color: var(--good-line); color: var(--good); }
+.vbox.q { border-style: dashed; color: var(--brand-ink); }
+.varr { display: inline-flex; flex-direction: column; align-items: center; min-width: 38px; color: var(--muted); }
+.varr i { font-style: normal; font-size: 10.5px; line-height: 1.1; text-align: center; max-width: 72px; }
+.varr b { font-size: 16px; line-height: 1; }
+.vring { display: inline-block; padding: 3px; border: 2px solid var(--good); border-radius: 8px; background: var(--good-bg); }
+.vring svg { display: block; }
+.vbars { display: grid; gap: 6px; }
+.vb { display: grid; grid-template-columns: 76px 1fr auto; gap: 8px; align-items: center; font-size: 13px; }
+.vt { height: 14px; background: var(--soft); border-radius: 7px; overflow: hidden; }
+.vf { display: block; height: 100%; background: var(--bar); border-radius: 7px; }
+.vf.key { background: var(--good); }
+.vseg { display: flex; border-radius: 9px; overflow: hidden; border: 1.5px solid var(--line); }
+.vseg span { padding: 8px 4px; text-align: center; font-size: 13px; font-weight: 600; background: var(--soft); border-right: 1px solid var(--card); }
+.vseg span.key { background: var(--good-bg); color: var(--good); }
+.vnote { font-size: 11px; color: var(--muted); margin-top: 3px; }
+.vchk { display: grid; gap: 6px; }
+.vchk div { display: flex; gap: 8px; align-items: flex-start; padding: 6px 10px; border-radius: 8px; font-size: 13px; background: var(--card); }
+.vchk .y { background: var(--good-bg); }
+.vchk .n { background: var(--bad-bg); }
+.vchk b { flex: none; width: 18px; }
+.vcols { display: flex; gap: 10px; align-items: flex-end; height: 100px; }
+.vc { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 3px; width: 44px; }
+.vcb { display: block; width: 100%; border-radius: 6px 6px 0 0; background: var(--bar); }
+.vcb.s5 { background: var(--good); }
+.vcb.s4 { background: #86b872; }
+.vcb.s3 { background: #e0b84d; }
+.vcb.s2 { background: #e08a4d; }
+.vcb.s1 { background: #d2574a; }
+.vcn { font-size: 12px; font-weight: 700; }
+.vcl { font-size: 12px; font-weight: 700; color: var(--muted); }
+/* Gambar figural hitam di atas putih, jadi diberi alas terang saat mode gelap. */
+.gelap .figwrap, .gelap .figopt svg, .gelap .viz svg, .gelap .fb svg { background: #f6f7f9; border-radius: 8px; color: #14171f; }

@@ -1,0 +1,24 @@
+/* Semua warna dan ukuran ada di sini. File CSS lain hanya memakai var(). */
+:root {
+  color-scheme: light;
+  --bg: #f4f5f7; --card: #fff; --soft: #f0f2f5; --line: #e2e5ea; --ink: #14171f; --muted: #5b6272;
+  --brand: #205cdf; --brand-d: #1a4dbd; --brand-ink: #1a4dbd; --brand-bg: #e9effd; --on-brand: #fff;
+  --good: #17713a; --good-bg: #e6f4eb; --good-line: #9ccfaf;
+  --bad: #b42318; --bad-bg: #fdecea; --bad-line: #eeb0a9;
+  --mid: #8a5300; --mid-bg: #fff3dd; --mid-line: #e8c27a;
+  --on-status: #fff; --bar: #aab1bf;
+  --s4: #cfe8d6; --s3: #f3e6bd; --s2: #f6d9c4; --s1: #f4c9c4;
+  --shadow: 0 1px 2px rgb(16 24 40 / .05), 0 6px 20px rgb(16 24 40 / .06);
+  --r-lg: 18px; --r: 12px;
+}
+:root.gelap {
+  color-scheme: dark;
+  --bg: #0f1115; --card: #181b22; --soft: #20242d; --line: #2e3440; --ink: #eceef3; --muted: #a0a8b8;
+  --brand: #205cdf; --brand-d: #2f6cf0; --brand-ink: #8fb0ff; --brand-bg: #1a2746; --on-brand: #fff;
+  --good: #63d391; --good-bg: #15291d; --good-line: #2c5a3b;
+  --bad: #ff948a; --bad-bg: #351c1b; --bad-line: #6a312d;
+  --mid: #f0b752; --mid-bg: #332812; --mid-line: #6b5a25;
+  --on-status: #0f1115; --bar: #535c6e;
+  --s4: #2c5a3b; --s3: #5a4a1c; --s2: #5a3a22; --s1: #5a2a26;
+  --shadow: none;
+}

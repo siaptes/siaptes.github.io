@@ -1,0 +1,83 @@
+// Layar hasil: skor per tes, kuat/lemah, dan daftar yang perlu diulang.
+(function () {
+  const A = window.APP;
+  const { el, state, NAMA, SUBS } = A;
+  const { app } = A;
+  const { skor: score, maks } = window.DRILL;
+  const { selisih, jepit } = window.NILAI;
+
+  function simpan(by, bad) {
+    const weak = {}; bad.forEach(({ q }) => { weak[q.bab] = (weak[q.bab] || 0) + 1; });
+    const rec = { ...A.hasilPerSoal(), t: Date.now(), paket: state.paket, materi: state.materi, by: Object.fromEntries(Object.keys(by).map((k) => [k, { s: by[k].s, m: by[k].m, n: by[k].n }])), weak };
+    window.RIWAYAT.tambah(rec);
+  }
+
+  function hasil() {
+    app.dataset.view = 'result';
+    app.replaceChildren();
+    const hd = el('header', 'hero'); hd.append(el('h1', null, state.materi === 'lama' ? 'Hasil Materi Lama' : state.materi === 'tambahan' ? 'Hasil Materi Tambahan' : state.materi === 'salah' ? 'Hasil Ulang Soal Salah' : state.materi === 'sim' ? 'Hasil Simulasi Paket ' + state.paket : 'Hasil Paket ' + state.paket)); app.append(hd);
+    const by = {}; const bad = [];
+    state.qs.forEach((q, i) => {
+      const a = state.ans[i], sc = score(q, a), mx = maks(q);
+      const s = by[q.sub] = by[q.sub] || { s: 0, m: 0, n: 0, skip: 0 };
+      s.s += sc; s.m += mx; s.n++; if (!a || a.pick < 0) s.skip++;
+      if (sc < mx) bad.push({ q, a, i });
+    });
+    const sum = el('section', 'card');
+    Object.keys(by).forEach((k) => {
+      const s = by[k], p = Math.round((s.s / s.m) * 100);
+      const r = el('div', 'res');
+      const EX = window.NILAI.UJIAN[k];
+      const est = EX ? Math.round((s.s / s.m) * EX.max) : 0;
+      const left = el('div'); left.append(el('b', null, NAMA[k]), el('div', 'muted', (k === 'tkp' ? s.s + ' dari ' + s.m + ' poin' : s.s + ' dari ' + s.n + ' benar') + (s.skip ? ', ' + s.skip + ' dilewati' : '')));
+      if (EX && !['lama', 'tambahan', 'salah'].includes(state.materi)) { const ok = est >= EX.pass; left.append(el('div', 'ex-scale ' + (ok ? 'ok' : 'no'), 'Setara skor ujian ± ' + est + ' dari ' + EX.max + ' (batas lulus ' + EX.pass + '): ' + (ok ? 'di atas batas' : 'masih di bawah batas'))); const t = jepit(k, A.target[k]); left.append(el('div', 'ex-scale ' + (est >= t ? 'ok' : 'no'), 'Target kamu ' + t + ': ' + selisih(est, t))); }
+      const bar = el('div', 'bar'); const f = el('div', 'bar-f'); f.style.width = p + '%'; bar.append(f);
+      r.append(left, el('div', 'pct', p + '%'), bar);
+      sum.append(r);
+    });
+    sum.append(el('p', 'muted', 'Skor ujian di atas hanya perkiraan: persentase benar dikali nilai maksimal tiap tes (TWK 150, TIU 175, TKP 225). Soal di sini buatan sendiri, jadi hanya untuk gambaran.'));
+    app.append(sum);
+    if (!state.saved) { state.saved = true; simpan(by, bad); }
+
+    const kl = el('section', 'card');
+    kl.append(el('h2', null, 'Kuat dan lemah di latihan ini'), A.nilai.babBox(state.qs.map((q, i) => ({ sub: q.sub, bab: q.bab, benar: score(q, state.ans[i]) === maks(q) })), 2));
+    app.append(kl);
+
+    const rv = el('section', 'card');
+    rv.append(el('h2', null, bad.length ? 'Yang perlu diulang (' + bad.length + ')' : 'Semua benar'));
+    bad.forEach(({ q, a }) => {
+      const d = el('details', 'rev');
+      d.append(el('summary', null, NAMA[q.sub] + ' · ' + q.bab + ': ' + q.q.split('\n')[0].slice(0, 80) + '…'));
+      d.append(el('p', 'qtext', q.q));
+      if (q.fig) { const fw = el('div', 'figwrap'); fw.innerHTML = q.fig; d.append(fw); }
+      const keyIdx = q.opts.findIndex((o) => (q.sub === 'tkp' ? o.score === 5 : o.ok));
+      const viewOf = (idx) => { const p = el('p', null); const t = el('span'); if (q.opts[idx].svg) { t.innerHTML = q.opts[idx].svg; } else t.textContent = q.opts[idx].t; p.append(A.LETTERS[idx] + '. ', t); return p; };
+      const mine = el('div', 'rv'); mine.append(el('div', 'lab', 'Jawabanmu'));
+      if (a && a.pick >= 0) mine.append(viewOf(a.pick)); else mine.append(el('p', null, '(dilewati / belum dijawab)'));
+      const kk = el('div', 'rv ok'); kk.append(el('div', 'lab', q.sub === 'tkp' ? 'Skor 5' : 'Kunci'), viewOf(keyIdx));
+      // Evaluasi: alasan khusus untuk jawaban yang dipilih dan kuncinya.
+      if (a && a.pick >= 0) { const al = A.bahas.alasan(q, q.opts[a.pick]); if (al) mine.append(el('div', 'why', al)); }
+      { const al = A.bahas.alasan(q, q.opts[keyIdx]); if (al) kk.append(el('div', 'why', al)); }
+      d.append(mine, kk);
+      d.append(el('div', 'lab', 'Pembahasan'), el('p', 'ex', q.e));
+      { const vz = A.bahas.ilustrasi(q); if (vz) d.append(vz); }
+      d.append(A.bahas.caraCepat(q));
+      rv.append(d);
+    });
+    app.append(rv);
+
+    const w = el('div', 'actions');
+    const back = el('button', 'ghost half', '‹ Kembali ke soal'); back.onclick = () => { state.i = state.qs.length - 1; A.kuis(); };
+    const again = el('button', 'primary half', state.materi === 'lama' ? 'Ulangi materi lama' : state.materi === 'tambahan' ? 'Ulangi materi tambahan' : state.materi === 'salah' ? 'Ulangi soal ini' : 'Ulangi paket ini'); again.onclick = state.materi === 'salah' ? () => A.ulang(state.qs) : A.mulai;
+    w.append(back, again); app.append(w);
+    if (bad.length && bad.length < state.qs.length) {
+      const redo = el('button', 'ghost', 'Ulangi ' + bad.length + ' soal yang salah saja');
+      redo.onclick = () => A.ulang(bad.map((x) => x.q));
+      app.append(redo);
+    }
+    const menu = el('button', 'link skip', 'Kembali ke menu'); menu.onclick = () => A.menu(); app.append(menu);
+    window.scrollTo(0, 0);
+  }
+
+  A.hasil = hasil;
+})();
