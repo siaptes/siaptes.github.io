@@ -141,7 +141,7 @@
     const rec = { ...hasilPerSoal(), t: Date.now(), paket: state.paket, materi: state.materi, by: Object.fromEntries(Object.keys(by).map((k) => [k, { s: by[k].s, m: by[k].m, n: by[k].n }])), weak };
     window.RIWAYAT.tambah(rec);
   }
-  const { UJIAN, MIN_TOTAL, MAX_TOTAL, bagi, nilaiTes, jepit, butuh, perBab, kuatLemah } = window.NILAI;
+  const { UJIAN, MIN_TOTAL, MAX_TOTAL, bagi, butuhSoal, nilaiTes, jepit, butuh, perBab, kuatLemah } = window.NILAI;
   const SUBS = ['twk', 'tiu', 'tkp'];
   const LS_TARGET = 'siapTesTarget';
   let target = {};
@@ -222,16 +222,16 @@
       const tuju = el('i', 'tuju'); tuju.style.left = (t / UJIAN[k].max) * 100 + '%';
       bar.append(isi, lulus, tuju);
       const pesan = h.status === 'kosong' ? 'Belum ada nilai.' : h.status === 'kurang' ? h.lagi + ' latihan lagi supaya bisa diperkirakan.' : h.status === 'tercapai' ? 'Tercapai.' : 'Kurang ' + (t - h.rata) + (h.status === 'datar' ? ', belum naik.' : ', kira-kira ' + (h.kali > 30 ? '30+' : h.kali) + ' latihan lagi.');
-      row.append(lab, angka('Target ' + NAMA[k], t, UJIAN[k].pass, UJIAN[k].max, (v) => { r.sub.forEach((x) => { target[x.k] = x.t; }); target[k] = jepit(k, v); }), bar, el('div', 'trg-p' + (h.status === 'tercapai' ? ' kl-ok' : ''), pesan));
+      row.append(lab, angka('Target ' + NAMA[k], t, UJIAN[k].pass, UJIAN[k].max, (v) => { r.sub.forEach((x) => { target[x.k] = x.t; }); target[k] = jepit(k, v); }), bar, el('div', 'trg-p trg-soal', butuhSoal(k, t)), el('div', 'trg-p' + (h.status === 'tercapai' ? ' kl-ok' : ''), pesan));
       box.append(row);
     });
     box.append(el('p', 'muted', 'Garis = batas lulus (TWK 65, TIU 80, TKP 166), segitiga = target. Perkiraan kasar, bukan jaminan; mengulang paket yang sama membuat nilai naik karena hafal.'));
     return box;
   }
   function histBox(runs) {
-    if (!runs.length) return null;
     const box = el('section', 'card');
     box.append(el('h2', null, 'Riwayat tes (' + runs.length + ')'));
+    if (!runs.length) { box.append(el('p', 'muted', 'Belum ada. Riwayat muncul di sini setelah kamu menekan "Lihat hasil" di akhir latihan.')); return box; }
     runs.slice(0, semuaRiwayat ? runs.length : 5).forEach((r) => {
       const d = new Date(r.t);
       const lab = d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }) + ' · ' + (r.materi === 'lama' ? 'Materi lama' : r.materi === 'tambahan' ? 'Materi tambahan' : r.materi === 'salah' ? 'Soal salah' : 'Paket ' + r.paket + ' ' + ({ sim: 'Simulasi 110', all: 'Semua', tiu: 'TIU', twk: 'TWK', tkp: 'TKP' }[r.materi] || ''));

@@ -22,6 +22,13 @@
     return Object.fromEntries(SUBS.map((k, i) => [k, UJIAN[k].pass + bulat[i]]));
   }
 
+  // Di ujian asli: TWK 30 soal dan TIU 35 soal (benar = 5), TKP 45 soal (tiap jawaban 1 sampai 5).
+  function butuhSoal(sub, target) {
+    if (sub !== 'tkp') return 'Butuh benar ' + Math.ceil(target / 5) + ' dari ' + UJIAN[sub].max / 5 + ' soal.';
+    const n = UJIAN.tkp.max / 5, dasar = target >= 4 * n ? 4 : 3, naik = Math.max(0, target - dasar * n);
+    return 'Butuh ' + target + ' poin dari ' + n + ' soal, misalnya ' + naik + ' soal skor ' + (dasar + 1) + ' dan ' + (n - naik) + ' soal skor ' + dasar + '.';
+  }
+
   // Perkiraan jumlah latihan lagi sampai target, dari kenaikan rata-rata 8 latihan terakhir (garis lurus).
   function butuh(runs, sub, target) {
     const v = [...runs].sort((a, b) => a.t - b.t).map((r) => nilaiTes(r, sub)).filter((x) => x != null).slice(-8);
@@ -51,5 +58,5 @@
     return { dinilai: cukup.length, lemah: cukup.filter((x) => x.p < 60), kuat: cukup.filter((x) => x.p >= 75).reverse() };
   };
 
-  window.NILAI = { UJIAN, MIN_TOTAL, MAX_TOTAL, bagi, nilaiTes, jepit, butuh, perBab, kuatLemah };
+  window.NILAI = { UJIAN, MIN_TOTAL, MAX_TOTAL, bagi, butuhSoal, nilaiTes, jepit, butuh, perBab, kuatLemah };
 })();
