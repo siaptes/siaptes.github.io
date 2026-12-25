@@ -181,3 +181,9 @@ button { font: inherit; color: inherit; }
   .mchip.ok { border-color: #2c5a3b; } .mchip.no { border-color: #6a312d; } .mchip.md { border-color: #6b5a25; }
 }
 .map { position: relative; }
+.kl { margin-top: 12px; font-size: 14px; }
+.kl-ok { color: var(--good); font-size: 14px; }
+.kl-no { color: var(--bad); font-size: 14px; }
+.trg { display: grid; grid-template-columns: 1fr 88px; gap: 6px 12px; align-items: center; margin-top: 14px; font-size: 14px; }
+.trg input { font: inherit; color: inherit; background: var(--card); border: 1.5px solid var(--line); border-radius: 10px; padding: 8px 10px; width: 100%; }
+.trg-p { grid-column: 1 / -1; }

@@ -141,20 +141,89 @@
     const rec = { ...hasilPerSoal(), t: Date.now(), paket: state.paket, materi: state.materi, by: Object.fromEntries(Object.keys(by).map((k) => [k, { s: by[k].s, m: by[k].m, n: by[k].n }])), weak };
     window.RIWAYAT.tambah(rec);
   }
-  function histBox() {
-    const runs = window.RIWAYAT.daftar().filter((r) => !r.parsial);
+  const { UJIAN, nilaiTes, jepit, butuh, perBab, kuatLemah } = window.NILAI;
+  const SUBS = ['twk', 'tiu', 'tkp'];
+  const LS_TARGET = 'siapTesTarget';
+  let target = {};
+  try { target = JSON.parse(localStorage.getItem(LS_TARGET) || '{}') || {}; } catch (e) { /* pakai bawaan */ }
+  let semuaRiwayat = false, petaSoal = null;
+
+  function soalById() {
+    if (petaSoal) return petaSoal;
+    petaSoal = new Map();
+    const take = (qs) => qs.forEach((q) => petaSoal.set(q.id, q));
+    for (let p = 1; p <= 5; p++) { take(build(p, 'all')); take(build(p, 'sim')); }
+    take(build(1, 'lama')); take(build(1, 'tambahan'));
+    return petaSoal;
+  }
+  // Daftar bab kuat dan lemah per tes, dari jawaban yang diberikan.
+  function babBox(jawaban, min) {
+    const d = el('div');
+    const daftar = perBab(jawaban);
+    SUBS.forEach((k) => {
+      const x = kuatLemah(daftar.filter((b) => b.sub === k), min);
+      if (!daftar.some((b) => b.sub === k)) return;
+      const blok = el('div', 'kl'); blok.append(el('b', null, NAMA[k]));
+      const tulis = (cls, judul, list) => { if (list.length) blok.append(el('div', cls, judul + ': ' + list.slice(0, 3).map((b) => b.bab + ' (' + b.benar + '/' + b.total + ')').join(', '))); };
+      tulis('kl-no', 'Lemah', x.lemah);
+      tulis('kl-ok', 'Kuat', x.kuat);
+      if (!x.dinilai) blok.append(el('div', 'muted', 'Belum cukup jawaban untuk dinilai.'));
+      else if (!x.lemah.length && !x.kuat.length) blok.append(el('div', 'muted', 'Bab yang sudah dinilai masih sedang (60 sampai 74%).'));
+      d.append(blok);
+    });
+    return d;
+  }
+  function targetBox(runs) {
+    const box = el('section', 'card');
+    box.append(el('h2', null, 'Target nilai'), el('p', 'muted', 'Paling rendah sama dengan batas lulus.'));
+    SUBS.forEach((k) => {
+      const t = jepit(k, target[k]), r = el('div', 'trg');
+      const inp = el('input'); inp.type = 'number'; inp.value = t; inp.min = UJIAN[k].pass; inp.max = UJIAN[k].max; inp.setAttribute('aria-label', 'Target ' + NAMA[k]);
+      inp.onchange = () => { target[k] = jepit(k, inp.value); try { localStorage.setItem(LS_TARGET, JSON.stringify(target)); } catch (e) { /* abaikan */ } home(); };
+      const lab = el('div'); lab.append(el('b', null, NAMA[k]), ' · lulus ' + UJIAN[k].pass + ', maks ' + UJIAN[k].max);
+      const h = butuh(runs, k, t);
+      const pesan = h.status === 'kosong' ? 'Belum ada nilai. Kerjakan Simulasi atau paket ' + NAMA[k] + '.'
+        : h.status === 'kurang' ? 'Rata-rata ' + h.rata + '. Butuh ' + h.lagi + ' latihan lagi supaya bisa diperkirakan.'
+        : h.status === 'tercapai' ? 'Tercapai: rata-rata 3 latihan terakhir ' + h.rata + '.'
+        : h.status === 'datar' ? 'Rata-rata ' + h.rata + ', kurang ' + (t - h.rata) + '. Nilai belum naik, jadi belum bisa diperkirakan. Ulang bab yang lemah dulu.'
+        : 'Rata-rata ' + h.rata + ', kurang ' + (t - h.rata) + '. Kira-kira ' + (h.kali > 30 ? 'lebih dari 30' : h.kali) + ' latihan lagi.';
+      r.append(lab, inp, el('div', 'trg-p' + (h.status === 'tercapai' ? ' kl-ok' : ''), pesan));
+      box.append(r);
+    });
+    box.append(el('p', 'muted', 'Perkiraan kasar dari kenaikan 8 latihan terakhir, bukan jaminan. Mengulang paket yang sama membuat nilai naik karena hafal.'));
+    return box;
+  }
+  function histBox(runs) {
     if (!runs.length) return null;
     const box = el('section', 'card');
-    box.append(el('h2', null, 'Riwayat latihan'));
-    const agg = {}; runs.forEach((r) => Object.keys(r.weak || {}).forEach((b) => { agg[b] = (agg[b] || 0) + r.weak[b]; }));
-    const top = Object.keys(agg).sort((a, b) => agg[b] - agg[a]).slice(0, 3);
-    if (top.length) box.append(el('p', 'muted', 'Paling sering salah atau dilewati: ' + top.map((b) => b + ' (' + agg[b] + ')').join(', ') + '.'));
-    runs.slice(0, 5).forEach((r) => {
+    box.append(el('h2', null, 'Riwayat tes (' + runs.length + ')'));
+    runs.slice(0, semuaRiwayat ? runs.length : 5).forEach((r) => {
       const d = new Date(r.t);
       const lab = d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }) + ' · ' + (r.materi === 'lama' ? 'Materi lama' : r.materi === 'tambahan' ? 'Materi tambahan' : r.materi === 'salah' ? 'Soal salah' : 'Paket ' + r.paket + ' ' + ({ sim: 'Simulasi 110', all: 'Semua', tiu: 'TIU', twk: 'TWK', tkp: 'TKP' }[r.materi] || ''));
-      const sc = Object.keys(r.by || {}).map((k) => NAMA[k] + ' ' + Math.round((r.by[k].s / r.by[k].m) * 100) + '%').join(' · ');
-      box.append(el('div', 'hrow', lab + ': ' + sc));
+      const nilai = SUBS.map((k) => nilaiTes(r, k));
+      const sc = Object.keys(r.by || {}).map((k) => { const v = nilaiTes(r, k); return NAMA[k] + ' ' + (v == null ? Math.round((r.by[k].s / r.by[k].m) * 100) + '%' : v); }).join(' · ');
+      const row = el('div', 'hrow', lab + ': ' + sc);
+      if (nilai.every((v) => v != null)) {
+        const lulus = SUBS.every((k, i) => nilai[i] >= UJIAN[k].pass);
+        row.append(el('div', lulus ? 'kl-ok' : 'kl-no', 'Total ' + nilai.reduce((a, b) => a + b, 0) + ' dari 550: ' + (lulus ? 'lulus passing grade' : 'belum lulus passing grade')));
+      }
+      box.append(row);
     });
+    if (runs.length > 5) {
+      const more = el('button', 'link', semuaRiwayat ? 'Tampilkan 5 terbaru' : 'Lihat semua');
+      more.onclick = () => { semuaRiwayat = !semuaRiwayat; home(); }; box.append(more);
+    }
+    box.append(el('p', 'muted', 'Angka adalah perkiraan skor ujian. Latihan di bawah 15 soal per tes ditulis dalam persen.'));
+    return box;
+  }
+  function kuatLemahBox(runs) {
+    const peta = soalById(), jawaban = [];
+    window.RIWAYAT.daftar().forEach((r) => {
+      [['benar', true], ['salah', false]].forEach(([k, ok]) => (r[k] || []).forEach((id) => { const q = peta.get(id); if (q) jawaban.push({ sub: q.sub, bab: q.bab, benar: ok }); }));
+    });
+    if (!jawaban.length) return null;
+    const box = el('section', 'card');
+    box.append(el('h2', null, 'Kuat dan lemah'), el('p', 'muted', 'Dari semua jawabanmu. Untuk TKP, benar berarti dapat skor 5.'), babBox(jawaban, 5));
     return box;
   }
 
@@ -208,7 +277,9 @@
     old.append(el('h2', null, 'Menu khusus: Materi lama'), el('p', 'muted', 'Analogi verbal, figural ketidaksamaan, dan soal data cukup sudah tidak ada di kisi-kisi 2026, tetapi tetap di sini untuk belajar. 35 soal, isinya sama untuk semua paket, lengkap dengan pembahasan dan cara cepat.'));
     const ob = el('button', 'ghost', 'Mulai Materi Lama'); ob.onclick = () => { state.materi = 'lama'; startRun(); };
     old.append(ob); app.append(old);
-    { const hb = histBox(); if (hb) app.append(hb); }
+    const runs = window.RIWAYAT.daftar().filter((r) => !r.parsial);
+    app.append(targetBox(runs));
+    [kuatLemahBox(runs), histBox(runs)].forEach((b) => { if (b) app.append(b); });
     app.append(el('p', 'foot', 'Daftar materi mengikuti KepmenPANRB 674/2026 (Lampiran I huruf F). Soalnya buatan sendiri: figural memakai bentuk sederhana (huruf F), jadi tetap latih juga dengan bank soal bimbel.'));
   }
 
@@ -361,7 +432,7 @@
     Object.keys(by).forEach((k) => {
       const s = by[k], p = Math.round((s.s / s.m) * 100);
       const r = el('div', 'res');
-      const EX = { twk: { max: 150, pass: 65 }, tiu: { max: 175, pass: 80 }, tkp: { max: 225, pass: 166 } }[k];
+      const EX = window.NILAI.UJIAN[k];
       const est = EX ? Math.round((s.s / s.m) * EX.max) : 0;
       const left = el('div'); left.append(el('b', null, NAMA[k]), el('div', 'muted', (k === 'tkp' ? s.s + ' dari ' + s.m + ' poin' : s.s + ' dari ' + s.n + ' benar') + (s.skip ? ', ' + s.skip + ' dilewati' : '')));
       if (EX && !['lama', 'tambahan', 'salah'].includes(state.materi)) { const ok = est >= EX.pass; left.append(el('div', 'ex-scale ' + (ok ? 'ok' : 'no'), 'Setara skor ujian ± ' + est + ' dari ' + EX.max + ' (batas lulus ' + EX.pass + '): ' + (ok ? 'di atas batas' : 'masih di bawah batas'))); }
@@ -372,6 +443,10 @@
     sum.append(el('p', 'muted', 'Skor ujian di atas hanya perkiraan: persentase benar dikali nilai maksimal tiap tes (TWK 150, TIU 175, TKP 225). Soal di sini buatan sendiri, jadi hanya untuk gambaran.'));
     app.append(sum);
     if (!state.saved) { state.saved = true; saveRun(by, bad); }
+
+    const kl = el('section', 'card');
+    kl.append(el('h2', null, 'Kuat dan lemah di latihan ini'), babBox(state.qs.map((q, i) => ({ sub: q.sub, bab: q.bab, benar: score(q, state.ans[i]) === maxOf(q) })), 2));
+    app.append(kl);
 
     const rv = el('section', 'card');
     rv.append(el('h2', null, bad.length ? 'Yang perlu diulang (' + bad.length + ')' : 'Semua benar'));
