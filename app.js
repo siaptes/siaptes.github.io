@@ -366,7 +366,9 @@
     nav.append(menu, el('div', 'count', 'Soal ' + (state.i + 1) + ' dari ' + state.qs.length));
     const top = el('div', 'top'); top.append(el('div', 'tag', NAMA[q.sub] + ' · ' + q.bab));
     const prog = el('div', 'prog'); const pb = el('div', 'prog-b'); pb.style.width = ((state.i + (done ? 1 : 0)) / state.qs.length) * 100 + '%'; prog.append(pb);
-    app.append(nav, top, prog, numberMap());
+    app.append(nav, top, prog);
+    { const sj = skorJalan(q.sub); if (sj) app.append(sj); }
+    app.append(numberMap());
     { const cur = document.querySelector('.mchip.cur'); if (cur && cur.scrollIntoView) { const m = cur.parentNode; m.scrollLeft = cur.offsetLeft - m.clientWidth / 2 + cur.offsetWidth / 2; } }
 
     const card = el('section', 'card');
@@ -390,6 +392,18 @@
     }
     app.append(controls());
     window.scrollTo(0, 0);
+  }
+
+  // Skor ujian yang sudah terkumpul untuk tes dari soal yang sedang dibuka.
+  function skorJalan(k) {
+    if (!['sim', 'tiu', 'twk', 'tkp'].includes(state.materi)) return null;
+    let skor = 0;
+    state.qs.forEach((q, i) => { if (q.sub === k) skor += score(q, state.ans[i]) * (k === 'tkp' ? 1 : 5); });
+    const d = el('div', 'skorjalan'); d.append(el('b', null, 'Skor ' + NAMA[k] + ': ' + skor));
+    [['Passing grade', UJIAN[k].pass], ['Target', jepit(k, target[k])]].forEach(([nama, batas]) => {
+      d.append(el('span', skor >= batas ? 'kl-ok' : '', nama + ' ' + batas + ': ' + selisih(skor, batas)));
+    });
+    return d;
   }
 
   function controls() {
