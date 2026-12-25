@@ -60,7 +60,7 @@
 
     const m = el('section', 'card');
     m.append(el('h2', null, 'Pilih materi'));
-    const mr = el('div', 'chips');
+    const mr = el('div', 'chips materi');
     [['sim', 'Simulasi', '110 soal'], ['tiu', 'TIU', '35 soal'], ['twk', 'TWK', '30 soal'], ['tkp', 'TKP', '45 soal']].forEach(([k, t, s]) => {
       const b = el('button', 'chip' + (state.materi === k ? ' on' : ''));
       b.append(el('span', 'chip-t', t), el('span', 'chip-s', s));
@@ -80,7 +80,7 @@
     }
     utama.append(m);
 
-    const go = el('button', 'primary', 'Mulai Paket ' + state.paket);
+    const go = el('button', 'primary mulai', 'Mulai Paket ' + state.paket);
     go.onclick = A.mulai;
     utama.append(go);
     const belum = window.RIWAYAT.belumBenar();

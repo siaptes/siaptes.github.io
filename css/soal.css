@@ -73,6 +73,6 @@
 /* Layar kecil: peta nomor satu baris yang bisa digeser, supaya soal tidak terdorong ke bawah. */
 @media (max-width: 600px) {
   .map { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 6px; -webkit-overflow-scrolling: touch; }
-  .mchip { flex: none; min-width: 36px; height: 36px; }
+  .mchip { flex: none; min-width: 40px; height: 40px; }
   .qtext { font-size: 16.5px; }
 }
