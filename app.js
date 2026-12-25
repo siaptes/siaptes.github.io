@@ -369,7 +369,7 @@
       r.append(left, el('div', 'pct', p + '%'), bar);
       sum.append(r);
     });
-    sum.append(el('p', 'muted', 'Skor ujian di atas hanya perkiraan: persentase benar dikali nilai maksimal tiap tes (TWK 150, TIU 175, TKP 225). Soal di sini lebih sedikit dan buatan sendiri, jadi hanya untuk gambaran.'));
+    sum.append(el('p', 'muted', 'Skor ujian di atas hanya perkiraan: persentase benar dikali nilai maksimal tiap tes (TWK 150, TIU 175, TKP 225). Soal di sini buatan sendiri, jadi hanya untuk gambaran.'));
     app.append(sum);
     if (!state.saved) { state.saved = true; saveRun(by, bad); }
 
