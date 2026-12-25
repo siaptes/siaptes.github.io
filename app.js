@@ -1,0 +1,415 @@
+(function () {
+  const NAMA = { tiu: 'TIU', twk: 'TWK', tkp: 'TKP' };
+  const INFO = {
+    all: 'Urutan: TIU, TWK, lalu TKP. 13 dari 21 soal TIU adalah numerik.',
+    tiu: 'Tes Intelegensi Umum. Fokus numerik (berhitung, deret angka, perbandingan kuantitatif, soal cerita), plus penalaran induktif dan 5 soal figural (serial, analogi, matriks).',
+    twk: 'Tes Wawasan Kebangsaan. Bela negara, integritas, empat konsensus kebangsaan (Pancasila, UUD 1945, NKRI, Bhinneka Tunggal Ika), Bahasa Indonesia.',
+    tkp: 'Tes Karakteristik Pribadi. Tiap opsi punya skor 1 sampai 5; pilih yang menuntaskan masalah.',
+    sim: 'Seperti ujian asli: 110 soal (TIU 35, TWK 30, TKP 45), tanpa timer. Semua soal berasal dari paket yang kamu pilih.',
+    tambahan: 'Tipe soal tambahan di luar 5 paket. Isinya sama untuk semua paket.',
+    lama: 'Materi yang dihapus dari kisi-kisi 2026 (analogi verbal, figural ketidaksamaan, dan data cukup), tetap ada untuk belajar. Isinya sama untuk semua paket, jadi pilihan paket diabaikan.',
+  };
+  const { TIPS, STEPS, GLOSS, WHY_T } = window.TEKS;
+  const LETTERS = 'ABCDE';
+  const $ = (s) => document.querySelector(s);
+  const app = $('#app');
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const shuffle = (a) => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+
+  // ans[i] = { pick: indeks opsi atau -1 jika dilewati }
+  const state = { paket: 1, materi: 'all', qs: [], i: 0, ans: [] };
+
+  // ID soal dari posisinya, sehingga typo boleh diperbaiki. Soal baru ditambahkan di akhir daftar.
+  [['twk', window.DATA_TWK], ['tkp', window.DATA_TKP], ['twksim', window.DATA_TWK_SIM], ['tkpsim', window.DATA_TKP_SIM], ['verbal', window.DATA_VERBAL]]
+    .forEach(([k, data]) => Object.keys(data).forEach((p) => data[p].forEach((it, i) => { it.id = k + '-' + p + '-' + i; })));
+  Object.keys(window.DATA_INDUKTIF).forEach((p) => { window.DATA_INDUKTIF[p].id = 'induktif-' + p; });
+  const beriId = (awalan, items) => items.map((it, i) => Object.assign({}, it, { id: awalan + '-' + i }));
+  const numerik = (p) => beriId('num' + p, window.GEN.numerikPaket(p));
+  const figural = (p) => beriId('fig' + p, window.FIG.figuralPaket(p));
+
+  function build(paket, materi) {
+    const out = [];
+    const add = (sub, items) => items.forEach((it) => {
+      let opts;
+      if (sub === 'tkp') opts = shuffle(it.o.map((t, i) => ({ t, idx: i, score: 5 - i })));
+      else { opts = it.o.map((t, i) => ({ t, idx: i, svg: it.os ? it.os[i] : '', ok: i === it.k })); if (!it.fixed) opts = shuffle(opts); }
+      out.push({ id: it.id, sub, bab: it.bab, q: it.q, fig: it.fig || '', v: it.v || [], ev: it.ev || '', st: it.st || null, opts, e: it.e, t: it.t || TIPS[it.bab] || '' });
+    });
+    const TP = window.DATA_TIPS || {};
+    const tipped = (key, items, pk) => { pk = pk || paket; return items.map((it, i) => Object.assign({}, it, { v: key === 'verbal' ? ((window.DATA_VIZ || {})[pk] || [])[i] : undefined, t: it.t || (TP[key] && TP[key][pk] && TP[key][pk][i]) || '' })); };
+    if (materi === 'lama') {
+      const L = [];
+      for (let p = 1; p <= 5; p++) {
+        const tp = (key, items) => items.map((it, i) => Object.assign({}, it, { v: key === 'verbal' ? ((window.DATA_VIZ || {})[p] || [])[i] : undefined, t: ((window.DATA_TIPS || {})[key] || {})[p] ? window.DATA_TIPS[key][p][i] || '' : '' }));
+        L.push(...tp('verbal', window.DATA_VERBAL[p]).filter((x) => x.bab === 'VERBAL - ANALOGI'), ...beriId('figlama' + p, window.FIG.figuralLama(p)), ...beriId('cukup' + p, window.GEN.cukupLama(p)));
+      }
+      add('tiu', L);
+      return out;
+    }
+    if (materi === 'tambahan') { add('tiu', beriId('tambahan', [...window.GEN.untungTambahan(), ...window.GEN.bandingTambahan()])); return out; }
+    if (materi === 'sim') {
+      // Simulasi: 35 TIU, 30 TWK, 45 TKP. TWK dan TKP dilengkapi dari paket lain (soal sendiri dulu).
+      const more = (key, data, n) => {
+        const seen = new Set(data[paket].map((x) => x.q)); const pool = [];
+        for (let p = 1; p <= 5; p++) if (p !== paket) tipped(key, data[p], p).forEach((x) => { if (!seen.has(x.q)) { seen.add(x.q); pool.push(x); } });
+        return shuffle(pool).slice(0, n);
+      };
+      const vb = tipped('verbal', window.DATA_VERBAL[paket]).filter((x) => x.bab !== 'VERBAL - ANALOGI');
+      vb.splice(1, 0, window.DATA_INDUKTIF[paket]);
+      add('tiu', [...vb, ...numerik(paket), ...figural(paket), ...numerik(paket + 10), figural(paket + 10)[4]]);
+      add('twk', shuffle([...tipped('twk', window.DATA_TWK[paket]), ...tipped('twk', window.DATA_TWK_SIM[paket])]));
+      add('tkp', shuffle([...tipped('tkp', window.DATA_TKP[paket]), ...tipped('tkp', window.DATA_TKP_SIM[paket])]));
+      return out;
+    }
+    if (materi === 'all' || materi === 'tiu') {
+      const vb = tipped('verbal', window.DATA_VERBAL[paket]).filter((x) => x.bab !== 'VERBAL - ANALOGI');
+      vb.splice(1, 0, window.DATA_INDUKTIF[paket]);
+      add('tiu', [...vb, ...numerik(paket), ...figural(paket)]);
+    }
+    if (materi === 'all' || materi === 'twk') add('twk', shuffle(tipped('twk', window.DATA_TWK[paket])));
+    if (materi === 'all' || materi === 'tkp') add('tkp', shuffle(tipped('tkp', window.DATA_TKP[paket])));
+    return out;
+  }
+
+  // Pola alasan skor TKP per bab (umum, bukan khusus satu opsi).
+  const WHY_G = { 5: 'Paling lengkap: sopan, sesuai aturan, dan tuntas.', 4: 'Hampir tepat, tetapi ada langkah penting yang belum dilakukan.', 3: 'Baru separuh jalan: masalah belum benar-benar selesai.', 2: 'Pasif: menunggu, melempar, atau menyerahkan ke orang lain.', 1: 'Merugikan: mengabaikan, melanggar aturan, atau memperburuk keadaan.' };
+  const WHY_B = {
+    'PELAYANAN PUBLIK': { 5: 'Ramah, menjelaskan, dan menuntaskan urusan warga sesuai aturan.', 1: 'Mengabaikan warga atau melanggar prosedur.' },
+    'JEJARING KERJA': { 5: 'Komunikasi langsung dan fokus pada tujuan bersama.', 1: 'Mengeluh ke orang lain atau jalan sendiri.' },
+    'SOSIAL BUDAYA': { 5: 'Menghargai perbedaan dan merangkul semua pihak.', 1: 'Mengejek, mengabaikan, atau menganggap budaya lain tidak penting.' },
+    'ADAPTASI TIK': { 5: 'Belajar, memakai dengan aman, dan membantu orang lain.', 1: 'Menolak teknologi atau memakainya tanpa memperhatikan keamanan.' },
+    'PROFESIONALISME': { 5: 'Bertanggung jawab, bertanya, dan menyelesaikan sesuai standar.', 1: 'Menunda, menyalahkan, atau mengerjakan seadanya.' },
+    'SEMANGAT PRESTASI': { 5: 'Berinisiatif belajar dan meningkatkan hasil.', 1: 'Menyerah atau tidak mau berusaha.' },
+    'ANTI RADIKALISME': { 5: 'Menolak dengan santun, meluruskan, dan melapor bila perlu.', 1: 'Ikut-ikutan atau menyebarkan paham yang memecah belah.' },
+  };
+  const whyT = (bab, ok) => { const w = WHY_T[bab]; return w ? w[ok ? 0 : 1] : null; };
+  const alasanOf = (q, o) => ((window.DATA_ALASAN || {})[q.id] || [])[o.idx];
+  const whyOf = (bab, sc) => (WHY_B[bab] && WHY_B[bab][sc]) || WHY_G[sc];
+  const VIZBOX = (q) => {
+    let h = '';
+    if (q.sub === 'tkp') {
+      const mx = 5;
+      h += '<div class="vblk"><div class="vcap">Peta skor tiap opsi</div><div class="vcols">' + q.opts.map((o, i) => '<div class="vc"><span class="vcn">' + o.score + '</span><span class="vcb s' + o.score + '" style="height:' + o.score * 14 + 'px"></span><span class="vcl">' + LETTERS[i] + '</span></div>').join('') + '</div></div>';
+    }
+    if (q.ev) h += '<div class="vblk"><div class="vcap">Ilustrasi (huruf F diputar, dicerminkan, diisi, atau diberi titik)</div>' + q.ev + '</div>';
+    const vv = (q.v && q.v.length) ? q.v : (q.sub === 'twk' ? (window.DATA_VIZ_BAB || {})[q.bab] : null);
+    if (vv) h += window.VIZ.render(vv);
+    if (!h) return null;
+    const d = el('div', 'viz'); d.innerHTML = h; return d;
+  };
+  const glossBox = (q) => {
+    const txt = ((q.t || '') + ' ' + (q.e || '')).toLowerCase();
+    const hit = Object.keys(GLOSS).filter((k) => txt.includes(k));
+    if (!hit.length) return null;
+    const d = el('div', 'gloss'); d.append(el('div', 'lab', 'Arti istilah'));
+    hit.forEach((k) => { const p = el('p', null); p.append(el('b', null, k), ' = ' + GLOSS[k]); d.append(p); });
+    return d;
+  };
+  const TIPBOX = (q) => {
+    const t = el('div', 'tip');
+    t.append(el('div', 'lab', 'Cara cepat'));
+    if (q.t) t.append(el('p', 'ex', q.t));
+    const st = q.st || STEPS[q.bab];
+    if (st) {
+      t.append(el('div', 'lab sub', 'Langkah-langkah'));
+      const ol = el('ol', 'steps');
+      st.forEach((x, n) => { const li = el('li', null); li.append(el('span', 'num', String(n + 1)), el('span', 'stx', x)); ol.append(li); });
+      t.append(ol);
+    }
+    const gl = glossBox(q); if (gl) t.append(gl);
+    return t;
+  };
+
+  function startRun() { state.qs = build(state.paket, state.materi); state.i = 0; state.ans = []; state.saved = false; show(); }
+
+  function pendingQs(ids) {
+    const found = new Map();
+    const take = (qs) => qs.forEach((q) => { if (ids.has(q.id) && !found.has(q.id)) found.set(q.id, q); });
+    for (let p = 1; p <= 5; p++) { take(build(p, 'all')); take(build(p, 'sim')); }
+    take(build(1, 'lama')); take(build(1, 'tambahan'));
+    return [...found.values()];
+  }
+  function startWrong(qs) { state.materi = 'salah'; state.qs = qs; state.i = 0; state.ans = []; state.saved = false; show(); }
+
+  function hasilPerSoal() {
+    const salah = [], benar = [];
+    state.qs.forEach((q, i) => { const a = state.ans[i]; if (a) (score(q, a) === maxOf(q) ? benar : salah).push(q.id); });
+    return { salah, benar };
+  }
+  function saveRun(by, bad) {
+    const weak = {}; bad.forEach(({ q }) => { weak[q.bab] = (weak[q.bab] || 0) + 1; });
+    const rec = { ...hasilPerSoal(), t: Date.now(), paket: state.paket, materi: state.materi, by: Object.fromEntries(Object.keys(by).map((k) => [k, { s: by[k].s, m: by[k].m, n: by[k].n }])), weak };
+    window.RIWAYAT.tambah(rec);
+  }
+  function histBox() {
+    const runs = window.RIWAYAT.daftar().filter((r) => !r.parsial);
+    if (!runs.length) return null;
+    const box = el('section', 'card');
+    box.append(el('h2', null, 'Riwayat latihan'));
+    const agg = {}; runs.forEach((r) => Object.keys(r.weak || {}).forEach((b) => { agg[b] = (agg[b] || 0) + r.weak[b]; }));
+    const top = Object.keys(agg).sort((a, b) => agg[b] - agg[a]).slice(0, 3);
+    if (top.length) box.append(el('p', 'muted', 'Paling sering salah atau dilewati: ' + top.map((b) => b + ' (' + agg[b] + ')').join(', ') + '.'));
+    runs.slice(0, 5).forEach((r) => {
+      const d = new Date(r.t);
+      const lab = d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }) + ' · ' + (r.materi === 'lama' ? 'Materi lama' : r.materi === 'tambahan' ? 'Materi tambahan' : r.materi === 'salah' ? 'Soal salah' : 'Paket ' + r.paket + ' ' + ({ sim: 'Simulasi 110', all: 'Semua', tiu: 'TIU', twk: 'TWK', tkp: 'TKP' }[r.materi] || ''));
+      const sc = Object.keys(r.by || {}).map((k) => NAMA[k] + ' ' + Math.round((r.by[k].s / r.by[k].m) * 100) + '%').join(' · ');
+      box.append(el('div', 'hrow', lab + ': ' + sc));
+    });
+    return box;
+  }
+
+  function home() {
+    app.dataset.view = 'home';
+    if (['lama', 'tambahan', 'salah'].includes(state.materi)) state.materi = 'all';
+    app.replaceChildren();
+    const h = el('header', 'hero');
+    h.append(el('h1', null, 'Siap Tes'), el('p', null, 'Tiap paket soalnya beda, tipenya mirip.'));
+    app.append(h);
+
+    const box = el('section', 'card');
+    box.append(el('h2', null, 'Pilih paket'));
+    const row = el('div', 'chips');
+    for (let p = 1; p <= 5; p++) {
+      const b = el('button', 'chip' + (state.paket === p ? ' on' : ''));
+      b.append(el('span', 'chip-t', 'Paket ' + p));
+      b.onclick = () => { state.paket = p; home(); };
+      row.append(b);
+    }
+    box.append(row);
+    app.append(box);
+
+    const m = el('section', 'card');
+    m.append(el('h2', null, 'Pilih materi'));
+    const mr = el('div', 'chips');
+    [['sim', 'Simulasi', '110 soal'], ['all', 'Semua', '55 soal'], ['tiu', 'TIU', '21 soal'], ['twk', 'TWK', '17 soal'], ['tkp', 'TKP', '17 soal']].forEach(([k, t, s]) => {
+      const b = el('button', 'chip' + (state.materi === k ? ' on' : ''));
+      b.append(el('span', 'chip-t', t), el('span', 'chip-s', s));
+      b.onclick = () => { state.materi = k; home(); };
+      mr.append(b);
+    });
+    m.append(mr, el('p', 'muted', INFO[state.materi]));
+    app.append(m);
+
+    const go = el('button', 'primary', 'Mulai Paket ' + state.paket);
+    go.onclick = startRun;
+    app.append(go);
+    const wrong = pendingQs(window.RIWAYAT.belumBenar());
+    if (wrong.length) {
+      const wc = el('section', 'card');
+      wc.append(el('h2', null, 'Soal yang pernah salah'), el('p', 'muted', wrong.length + ' soal menunggu diulang. Soal keluar dari daftar setelah dijawab benar.'));
+      const wb = el('button', 'ghost', 'Latih ' + wrong.length + ' soal'); wb.onclick = () => startWrong(wrong);
+      wc.append(wb); app.append(wc);
+    }
+    const xtra = el('section', 'card');
+    xtra.append(el('h2', null, 'Materi tambahan'), el('p', 'muted', 'Untung persen dari modal (10 soal), lalu perbandingan X dan Y: harga beli, kecepatan, harga per kodi, dan persamaan (10 soal).'));
+    const xb = el('button', 'ghost', 'Mulai Materi Tambahan'); xb.onclick = () => { state.materi = 'tambahan'; startRun(); };
+    xtra.append(xb); app.append(xtra);
+    const old = el('section', 'card');
+    old.append(el('h2', null, 'Menu khusus: Materi lama'), el('p', 'muted', 'Analogi verbal, figural ketidaksamaan, dan soal data cukup sudah tidak ada di kisi-kisi 2026, tetapi tetap di sini untuk belajar. 35 soal, isinya sama untuk semua paket, lengkap dengan pembahasan dan cara cepat.'));
+    const ob = el('button', 'ghost', 'Mulai Materi Lama'); ob.onclick = () => { state.materi = 'lama'; startRun(); };
+    old.append(ob); app.append(old);
+    { const hb = histBox(); if (hb) app.append(hb); }
+    app.append(el('p', 'foot', 'Daftar materi mengikuti KepmenPANRB 674/2026 (Lampiran I huruf F). Soalnya buatan sendiri: figural memakai bentuk sederhana (huruf F), jadi tetap latih juga dengan bank soal bimbel.'));
+  }
+
+  function show() {
+    app.dataset.view = 'quiz';
+    const q = state.qs[state.i];
+    const done = state.ans[state.i];
+    app.replaceChildren();
+
+    const nav = el('div', 'nav');
+    const menu = el('button', 'link', '‹ Menu'); menu.onclick = () => {
+      if (state.saved || !state.ans.some(Boolean)) return home();
+      // Dua kali tekan: tanpa dialog confirm(), yang bisa diblokir di dalam bingkai artifact.
+      if (!menu.dataset.yakin) { menu.dataset.yakin = '1'; menu.textContent = 'Jawaban belum selesai. Tekan lagi untuk keluar'; return; }
+      window.RIWAYAT.tambah({ t: Date.now(), parsial: true, ...hasilPerSoal() });
+      home();
+    };
+    nav.append(menu, el('div', 'count', 'Soal ' + (state.i + 1) + ' dari ' + state.qs.length));
+    const top = el('div', 'top'); top.append(el('div', 'tag', NAMA[q.sub] + ' · ' + q.bab));
+    const prog = el('div', 'prog'); const pb = el('div', 'prog-b'); pb.style.width = ((state.i + (done ? 1 : 0)) / state.qs.length) * 100 + '%'; prog.append(pb);
+    app.append(nav, top, prog, numberMap());
+    { const cur = document.querySelector('.mchip.cur'); if (cur && cur.scrollIntoView) { const m = cur.parentNode; m.scrollLeft = cur.offsetLeft - m.clientWidth / 2 + cur.offsetWidth / 2; } }
+
+    const card = el('section', 'card');
+    card.append(el('p', 'qtext', q.q));
+    if (q.fig) { const fw = el('div', 'figwrap'); fw.innerHTML = q.fig; card.append(fw); }
+    const list = el('div', 'opts' + (q.opts[0].svg ? ' figopts' : ''));
+    q.opts.forEach((o, i) => {
+      const b = el('button', 'opt' + (o.svg ? ' figopt' : ''));
+      const tx = el('span', 'otx'); if (o.svg) tx.innerHTML = o.svg; else tx.textContent = o.t;
+      b.append(el('span', 'ltr', LETTERS[i]), tx);
+      b.onclick = () => choose(i);
+      list.append(b);
+    });
+    card.append(list);
+    app.append(card);
+
+    const fb = el('div', 'fb'); fb.id = 'fb'; app.append(fb);
+    if (done) paint(); else {
+      const skip = el('button', 'link skip', 'Menyerah, tampilkan jawaban'); skip.onclick = () => choose(-1);
+      app.append(skip);
+    }
+    app.append(controls());
+    window.scrollTo(0, 0);
+  }
+
+  function controls() {
+    const w = el('div', 'actions');
+    const prev = el('button', 'ghost half', '‹ Sebelumnya');
+    prev.disabled = state.i === 0;
+    prev.onclick = () => { state.i--; show(); };
+    const last = state.i + 1 === state.qs.length;
+    const next = el('button', 'primary half', last ? 'Lihat hasil' : 'Berikutnya ›');
+    next.onclick = () => { if (last) result(); else { state.i++; show(); } };
+    w.append(prev, next);
+    if (state.ans[state.i]) w.classList.add('dock');
+    const wrap = document.createDocumentFragment();
+    const fin = el('button', 'link skip', 'Selesai, lihat hasil sekarang'); fin.onclick = result;
+    wrap.append(w, fin);
+    return wrap;
+  }
+
+  // Deretan nomor soal: klik untuk loncat ke soal mana pun (tanpa mengunci jawaban).
+  function numberMap() {
+    const m = el('div', 'map');
+    state.qs.forEach((q, i) => {
+      const a = state.ans[i];
+      let cls = 'mchip';
+      if (i === state.i) cls += ' cur';
+      if (a) cls += a.pick < 0 ? ' sk' : score(q, a) === maxOf(q) ? ' ok' : q.sub === 'tkp' ? ' md' : ' no';
+      if (i > 0 && state.qs[i - 1].sub !== q.sub) cls += ' gap';
+      const b = el('button', cls, String(i + 1));
+      b.title = NAMA[q.sub] + ' · ' + q.bab;
+      b.onclick = () => { state.i = i; show(); };
+      m.append(b);
+    });
+    return m;
+  }
+
+  function choose(i) {
+    if (state.ans[state.i]) return;
+    state.ans[state.i] = { pick: i };
+    show();
+  }
+
+  function score(q, a) {
+    if (!a || a.pick < 0) return 0;
+    return q.sub === 'tkp' ? q.opts[a.pick].score : q.opts[a.pick].ok ? 1 : 0;
+  }
+  const maxOf = (q) => (q.sub === 'tkp' ? 5 : 1);
+
+  // Menandai opsi dan menampilkan pembahasan untuk soal yang sudah dijawab/dilewati.
+  function paint() {
+    const q = state.qs[state.i], a = state.ans[state.i];
+    const btns = [...document.querySelectorAll('.opt')];
+    const sc = score(q, a);
+    btns.forEach((b, k) => {
+      b.disabled = true;
+      if (q.sub === 'tkp') {
+        b.querySelector('.otx').prepend(el('span', 's s' + q.opts[k].score, q.opts[k].score + ' poin'));
+        { const tx = b.querySelector('.otx'); if (tx) { const al = alasanOf(q, q.opts[k]); tx.append(el('div', 'why', al ? 'Skor ' + q.opts[k].score + ': ' + al : 'Pola skor ' + q.opts[k].score + ': ' + whyOf(q.bab, q.opts[k].score))); } }
+        if (k === a.pick) b.classList.add(sc === 5 ? 'right' : 'mid'); else if (q.opts[k].score === 5) b.classList.add('right');
+      } else {
+        if (q.sub === 'twk') { const al = alasanOf(q, q.opts[k]), wt = al || whyT(q.bab, q.opts[k].ok), tx = b.querySelector('.otx'); if (wt && tx) tx.append(el('div', 'why', wt)); }
+        if (q.opts[k].ok) b.classList.add('right'); else if (k === a.pick) b.classList.add('wrong');
+      }
+    });
+    // Hanya jawaban sendiri dan kunci yang terbuka; opsi lain dilipat.
+    const others = [];
+    btns.forEach((b, k) => {
+      const mine = k === a.pick, key = q.sub === 'tkp' ? q.opts[k].score === 5 : q.opts[k].ok;
+      if (!mine && !key) { b.hidden = true; others.push(b); return; }
+      const kunci = q.sub === 'tkp' ? 'Skor tertinggi' : 'Kunci';
+      const tag = el('div', 'otag', mine && key ? '✓ Jawaban Anda · ' + kunci.toLowerCase() : mine ? '✗ Jawaban Anda' : '✓ ' + kunci);
+      const poin = b.querySelector('.otx .s'); if (poin) tag.append(' ', poin);
+      b.querySelector('.otx').prepend(tag);
+    });
+    if (others.length) {
+      const label = 'Lihat ' + others.length + ' opsi lain';
+      const more = el('button', 'link', label); more.setAttribute('aria-expanded', 'false');
+      more.onclick = () => {
+        const open = others[0].hidden;
+        others.forEach((b) => { b.hidden = !open; });
+        more.textContent = open ? 'Tutup opsi lain' : label; more.setAttribute('aria-expanded', String(open));
+      };
+      document.querySelector('.opts').after(more);
+    }
+
+    const fb = $('#fb');
+    const head = a.pick < 0 ? 'Dilewati' : q.sub === 'tkp' ? (sc === 5 ? 'Skor 5: pilihan terbaik' : 'Kamu dapat skor ' + sc + ' dari 5') : sc ? 'Benar' : 'Salah';
+    fb.className = 'fb show ' + (a.pick >= 0 && sc === maxOf(q) ? 'good' : 'bad');
+    fb.append(el('strong', null, head));
+    fb.append(el('div', 'lab', 'Pembahasan'), el('p', 'ex', q.e));
+    { const vz = VIZBOX(q); if (vz) fb.append(vz); }
+    fb.append(TIPBOX(q));
+  }
+
+  function result() {
+    app.dataset.view = 'result';
+    app.replaceChildren();
+    const hd = el('header', 'hero'); hd.append(el('h1', null, state.materi === 'lama' ? 'Hasil Materi Lama' : state.materi === 'tambahan' ? 'Hasil Materi Tambahan' : state.materi === 'salah' ? 'Hasil Ulang Soal Salah' : state.materi === 'sim' ? 'Hasil Simulasi Paket ' + state.paket : 'Hasil Paket ' + state.paket)); app.append(hd);
+    const by = {}; const bad = [];
+    state.qs.forEach((q, i) => {
+      const a = state.ans[i], sc = score(q, a), mx = maxOf(q);
+      const s = by[q.sub] = by[q.sub] || { s: 0, m: 0, n: 0, skip: 0 };
+      s.s += sc; s.m += mx; s.n++; if (!a || a.pick < 0) s.skip++;
+      if (sc < mx) bad.push({ q, a, i });
+    });
+    const sum = el('section', 'card');
+    Object.keys(by).forEach((k) => {
+      const s = by[k], p = Math.round((s.s / s.m) * 100);
+      const r = el('div', 'res');
+      const EX = { twk: { max: 150, pass: 65 }, tiu: { max: 175, pass: 80 }, tkp: { max: 225, pass: 166 } }[k];
+      const est = EX ? Math.round((s.s / s.m) * EX.max) : 0;
+      const left = el('div'); left.append(el('b', null, NAMA[k]), el('div', 'muted', (k === 'tkp' ? s.s + ' dari ' + s.m + ' poin' : s.s + ' dari ' + s.n + ' benar') + (s.skip ? ', ' + s.skip + ' dilewati' : '')));
+      if (EX && !['lama', 'tambahan', 'salah'].includes(state.materi)) { const ok = est >= EX.pass; left.append(el('div', 'ex-scale ' + (ok ? 'ok' : 'no'), 'Setara skor ujian ± ' + est + ' dari ' + EX.max + ' (batas lulus ' + EX.pass + '): ' + (ok ? 'di atas batas' : 'masih di bawah batas'))); }
+      const bar = el('div', 'bar'); const f = el('div', 'bar-f'); f.style.width = p + '%'; bar.append(f);
+      r.append(left, el('div', 'pct', p + '%'), bar);
+      sum.append(r);
+    });
+    sum.append(el('p', 'muted', 'Skor ujian di atas hanya perkiraan: persentase benar dikali nilai maksimal tiap tes (TWK 150, TIU 175, TKP 225). Soal di sini lebih sedikit dan buatan sendiri, jadi hanya untuk gambaran.'));
+    app.append(sum);
+    if (!state.saved) { state.saved = true; saveRun(by, bad); }
+
+    const rv = el('section', 'card');
+    rv.append(el('h2', null, bad.length ? 'Yang perlu diulang (' + bad.length + ')' : 'Semua benar'));
+    bad.forEach(({ q, a }) => {
+      const d = el('details', 'rev');
+      d.append(el('summary', null, NAMA[q.sub] + ' · ' + q.bab + ': ' + q.q.split('\n')[0].slice(0, 80) + '…'));
+      d.append(el('p', 'qtext', q.q));
+      if (q.fig) { const fw = el('div', 'figwrap'); fw.innerHTML = q.fig; d.append(fw); }
+      const keyIdx = q.opts.findIndex((o) => (q.sub === 'tkp' ? o.score === 5 : o.ok));
+      const viewOf = (idx) => { const p = el('p', null); const t = el('span'); if (q.opts[idx].svg) { t.innerHTML = q.opts[idx].svg; } else t.textContent = q.opts[idx].t; p.append(LETTERS[idx] + '. ', t); return p; };
+      const mine = el('div', 'rv'); mine.append(el('div', 'lab', 'Jawabanmu'));
+      if (a && a.pick >= 0) mine.append(viewOf(a.pick)); else mine.append(el('p', null, '(dilewati / belum dijawab)'));
+      const kk = el('div', 'rv ok'); kk.append(el('div', 'lab', q.sub === 'tkp' ? 'Skor 5' : 'Kunci'), viewOf(keyIdx));
+      // Evaluasi: alasan khusus untuk jawaban yang dipilih dan kuncinya.
+      if (a && a.pick >= 0) { const al = alasanOf(q, q.opts[a.pick]); if (al) mine.append(el('div', 'why', al)); }
+      { const al = alasanOf(q, q.opts[keyIdx]); if (al) kk.append(el('div', 'why', al)); }
+      d.append(mine, kk);
+      d.append(el('div', 'lab', 'Pembahasan'), el('p', 'ex', q.e));
+      { const vz = VIZBOX(q); if (vz) d.append(vz); }
+      d.append(TIPBOX(q));
+      rv.append(d);
+    });
+    app.append(rv);
+
+    const w = el('div', 'actions');
+    const back = el('button', 'ghost half', '‹ Kembali ke soal'); back.onclick = () => { state.i = state.qs.length - 1; show(); };
+    const again = el('button', 'primary half', state.materi === 'lama' ? 'Ulangi materi lama' : state.materi === 'tambahan' ? 'Ulangi materi tambahan' : state.materi === 'salah' ? 'Ulangi soal ini' : 'Ulangi paket ini'); again.onclick = state.materi === 'salah' ? () => startWrong(state.qs) : startRun;
+    w.append(back, again); app.append(w);
+    if (bad.length && bad.length < state.qs.length) {
+      const redo = el('button', 'ghost', 'Ulangi ' + bad.length + ' soal yang salah saja');
+      redo.onclick = () => startWrong(bad.map((x) => x.q));
+      app.append(redo);
+    }
+    const menu = el('button', 'link skip', 'Kembali ke menu'); menu.onclick = home; app.append(menu);
+    window.scrollTo(0, 0);
+  }
+
+  window.DRILL = { build };
+  window.RIWAYAT.muat(() => { if (app.dataset.view === 'home') home(); });
+  home();
+})();
