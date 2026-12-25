@@ -2,7 +2,7 @@
   const NAMA = { tiu: 'TIU', twk: 'TWK', tkp: 'TKP' };
   const INFO = {
     all: 'Urutan: TIU, TWK, lalu TKP. 13 dari 21 soal TIU adalah numerik.',
-    tiu: 'Tes Intelegensi Umum. Fokus numerik (berhitung, deret angka, perbandingan kuantitatif, soal cerita), plus penalaran induktif dan 5 soal figural (serial, analogi, matriks).',
+    tiu: 'Tes Intelegensi Umum. Fokus numerik (berhitung, deret angka, perbandingan kuantitatif, soal cerita), plus penalaran induktif dan 6 soal figural (serial, analogi, matriks).',
     twk: 'Tes Wawasan Kebangsaan. Bela negara, integritas, empat konsensus kebangsaan (Pancasila, UUD 1945, NKRI, Bhinneka Tunggal Ika), Bahasa Indonesia.',
     tkp: 'Tes Karakteristik Pribadi. Tiap opsi punya skor 1 sampai 5; pilih yang menuntaskan masalah.',
     sim: 'Seperti ujian asli: 110 soal (TIU 35, TWK 30, TKP 45), tanpa timer. Semua soal berasal dari paket yang kamu pilih.',
@@ -47,8 +47,10 @@
       return out;
     }
     if (materi === 'tambahan') { add('tiu', beriId('tambahan', [...window.GEN.untungTambahan(), ...window.GEN.bandingTambahan()])); return out; }
-    if (materi === 'sim') {
-      // Simulasi: 35 TIU, 30 TWK, 45 TKP. TWK dan TKP dilengkapi dari paket lain (soal sendiri dulu).
+    if (materi !== 'all') {
+      // Seperti ujian asli: TIU 35, TWK 30, TKP 45. Simulasi memuat ketiganya.
+      const mau = (k) => materi === 'sim' || materi === k;
+      // TWK dan TKP dilengkapi dari paket lain (soal sendiri dulu).
       const more = (key, data, n) => {
         const seen = new Set(data[paket].map((x) => x.q)); const pool = [];
         for (let p = 1; p <= 5; p++) if (p !== paket) tipped(key, data[p], p).forEach((x) => { if (!seen.has(x.q)) { seen.add(x.q); pool.push(x); } });
@@ -56,18 +58,16 @@
       };
       const vb = tipped('verbal', window.DATA_VERBAL[paket]).filter((x) => x.bab !== 'VERBAL - ANALOGI');
       vb.splice(1, 0, window.DATA_INDUKTIF[paket]);
-      add('tiu', [...vb, ...numerik(paket), ...figural(paket), ...numerik(paket + 10), figural(paket + 10)[4]]);
-      add('twk', shuffle([...tipped('twk', window.DATA_TWK[paket]), ...tipped('twk', window.DATA_TWK_SIM[paket])]));
-      add('tkp', shuffle([...tipped('tkp', window.DATA_TKP[paket]), ...tipped('tkp', window.DATA_TKP_SIM[paket])]));
+      if (mau('tiu')) add('tiu', [...vb, ...numerik(paket), ...figural(paket), ...numerik(paket + 10), figural(paket + 10)[4]]);
+      if (mau('twk')) add('twk', shuffle([...tipped('twk', window.DATA_TWK[paket]), ...tipped('twk', window.DATA_TWK_SIM[paket])]));
+      if (mau('tkp')) add('tkp', shuffle([...tipped('tkp', window.DATA_TKP[paket]), ...tipped('tkp', window.DATA_TKP_SIM[paket])]));
       return out;
     }
-    if (materi === 'all' || materi === 'tiu') {
-      const vb = tipped('verbal', window.DATA_VERBAL[paket]).filter((x) => x.bab !== 'VERBAL - ANALOGI');
-      vb.splice(1, 0, window.DATA_INDUKTIF[paket]);
-      add('tiu', [...vb, ...numerik(paket), ...figural(paket)]);
-    }
-    if (materi === 'all' || materi === 'twk') add('twk', shuffle(tipped('twk', window.DATA_TWK[paket])));
-    if (materi === 'all' || materi === 'tkp') add('tkp', shuffle(tipped('tkp', window.DATA_TKP[paket])));
+    const vb = tipped('verbal', window.DATA_VERBAL[paket]).filter((x) => x.bab !== 'VERBAL - ANALOGI');
+    vb.splice(1, 0, window.DATA_INDUKTIF[paket]);
+    add('tiu', [...vb, ...numerik(paket), ...figural(paket)]);
+    add('twk', shuffle(tipped('twk', window.DATA_TWK[paket])));
+    add('tkp', shuffle(tipped('tkp', window.DATA_TKP[paket])));
     return out;
   }
 
@@ -306,7 +306,7 @@
     const m = el('section', 'card');
     m.append(el('h2', null, 'Pilih materi'));
     const mr = el('div', 'chips');
-    [['sim', 'Simulasi', '110 soal'], ['all', 'Semua', '55 soal'], ['tiu', 'TIU', '21 soal'], ['twk', 'TWK', '17 soal'], ['tkp', 'TKP', '17 soal']].forEach(([k, t, s]) => {
+    [['sim', 'Simulasi', '110 soal'], ['all', 'Semua', '55 soal'], ['tiu', 'TIU', '35 soal'], ['twk', 'TWK', '30 soal'], ['tkp', 'TKP', '45 soal']].forEach(([k, t, s]) => {
       const b = el('button', 'chip' + (state.materi === k ? ' on' : ''));
       b.append(el('span', 'chip-t', t), el('span', 'chip-s', s));
       b.onclick = () => { state.materi = k; home(); };
