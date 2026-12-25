@@ -29,6 +29,10 @@
     return 'Butuh ' + target + ' poin dari ' + n + ' soal, misalnya ' + naik + ' soal skor ' + (dasar + 1) + ' dan ' + (n - naik) + ' soal skor ' + dasar + '.';
   }
 
+  // "kurang 12" atau "sudah lewat 5" terhadap suatu batas.
+  const selisih = (skor, batas) => (skor >= batas ? (skor > batas ? 'sudah lewat ' + (skor - batas) : 'pas tercapai') : 'kurang ' + (batas - skor));
+  const terakhir = (runs, sub) => [...runs].sort((a, b) => b.t - a.t).map((r) => nilaiTes(r, sub)).find((v) => v != null);
+
   // Perkiraan jumlah latihan lagi sampai target, dari kenaikan rata-rata 8 latihan terakhir (garis lurus).
   function butuh(runs, sub, target) {
     const v = [...runs].sort((a, b) => a.t - b.t).map((r) => nilaiTes(r, sub)).filter((x) => x != null).slice(-8);
@@ -58,5 +62,5 @@
     return { dinilai: cukup.length, lemah: cukup.filter((x) => x.p < 60), kuat: cukup.filter((x) => x.p >= 75).reverse() };
   };
 
-  window.NILAI = { UJIAN, MIN_TOTAL, MAX_TOTAL, bagi, butuhSoal, nilaiTes, jepit, butuh, perBab, kuatLemah };
+  window.NILAI = { UJIAN, MIN_TOTAL, MAX_TOTAL, bagi, selisih, terakhir, butuhSoal, nilaiTes, jepit, butuh, perBab, kuatLemah };
 })();

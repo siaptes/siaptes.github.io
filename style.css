@@ -215,3 +215,4 @@ button.skor { cursor: pointer; }
 .tema { display: flex; justify-content: flex-end; gap: 4px; }
 .tema button { padding: 4px 10px; font-size: 13px; border: 1.5px solid var(--line); border-radius: 99px; background: var(--card); cursor: pointer; }
 .tema button.on { border-color: var(--brand); color: var(--brand); font-weight: 650; }
+.skormat { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 14px; }

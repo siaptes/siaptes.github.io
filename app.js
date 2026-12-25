@@ -141,7 +141,7 @@
     const rec = { ...hasilPerSoal(), t: Date.now(), paket: state.paket, materi: state.materi, by: Object.fromEntries(Object.keys(by).map((k) => [k, { s: by[k].s, m: by[k].m, n: by[k].n }])), weak };
     window.RIWAYAT.tambah(rec);
   }
-  const { UJIAN, MIN_TOTAL, MAX_TOTAL, bagi, butuhSoal, nilaiTes, jepit, butuh, perBab, kuatLemah } = window.NILAI;
+  const { UJIAN, MIN_TOTAL, MAX_TOTAL, bagi, selisih, terakhir, butuhSoal, nilaiTes, jepit, butuh, perBab, kuatLemah } = window.NILAI;
   const SUBS = ['twk', 'tiu', 'tkp'];
   const LS_TARGET = 'siapTesTarget';
   let target = {};
@@ -192,7 +192,7 @@
   }
   function cincin(r) {
     const c = el('div', 'ring'); c.style.setProperty('--p', r.kini == null ? 0 : Math.min(100, Math.round((r.kini / r.total) * 100)));
-    const isi = el('div', 'ring-in'); isi.append(el('b', null, r.kini == null ? '–' : String(r.kini)), el('span', null, 'dari ' + r.total));
+    const isi = el('div', 'ring-in'); isi.append(el('b', null, r.kini == null ? '–' : String(r.kini)), el('span', null, 'target ' + r.total));
     c.append(isi); return c;
   }
   function skorCard(runs) {
@@ -313,6 +313,16 @@
       mr.append(b);
     });
     m.append(mr, el('p', 'muted', INFO[state.materi]));
+    const k = state.materi;
+    if (UJIAN[k]) {
+      const v = terakhir(runs, k), t = jepit(k, target[k]), pg = UJIAN[k].pass;
+      const info = el('div', 'skormat');
+      info.append(el('b', null, v == null ? 'Belum ada skor ' + NAMA[k] : 'Skor ' + NAMA[k] + ' terakhir: ' + v + ' dari ' + UJIAN[k].max));
+      [['Passing grade', pg], ['Target kamu', t]].forEach(([nama, batas]) => {
+        info.append(el('div', v == null ? '' : v >= batas ? 'kl-ok' : 'kl-no', nama + ' ' + batas + (v == null ? '' : ': ' + selisih(v, batas))));
+      });
+      m.append(info);
+    }
     app.append(m);
 
     const go = el('button', 'primary', 'Mulai Paket ' + state.paket);
@@ -491,7 +501,7 @@
       const EX = window.NILAI.UJIAN[k];
       const est = EX ? Math.round((s.s / s.m) * EX.max) : 0;
       const left = el('div'); left.append(el('b', null, NAMA[k]), el('div', 'muted', (k === 'tkp' ? s.s + ' dari ' + s.m + ' poin' : s.s + ' dari ' + s.n + ' benar') + (s.skip ? ', ' + s.skip + ' dilewati' : '')));
-      if (EX && !['lama', 'tambahan', 'salah'].includes(state.materi)) { const ok = est >= EX.pass; left.append(el('div', 'ex-scale ' + (ok ? 'ok' : 'no'), 'Setara skor ujian ± ' + est + ' dari ' + EX.max + ' (batas lulus ' + EX.pass + '): ' + (ok ? 'di atas batas' : 'masih di bawah batas'))); }
+      if (EX && !['lama', 'tambahan', 'salah'].includes(state.materi)) { const ok = est >= EX.pass; left.append(el('div', 'ex-scale ' + (ok ? 'ok' : 'no'), 'Setara skor ujian ± ' + est + ' dari ' + EX.max + ' (batas lulus ' + EX.pass + '): ' + (ok ? 'di atas batas' : 'masih di bawah batas'))); const t = jepit(k, target[k]); left.append(el('div', 'ex-scale ' + (est >= t ? 'ok' : 'no'), 'Target kamu ' + t + ': ' + selisih(est, t))); }
       const bar = el('div', 'bar'); const f = el('div', 'bar-f'); f.style.width = p + '%'; bar.append(f);
       r.append(left, el('div', 'pct', p + '%'), bar);
       sum.append(r);
