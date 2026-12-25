@@ -17,7 +17,7 @@
   const shuffle = (a) => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 
   // ans[i] = { pick: indeks opsi atau -1 jika dilewati }
-  const state = { paket: 1, materi: 'all', qs: [], i: 0, ans: [] };
+  const state = { paket: 1, materi: 'sim', qs: [], i: 0, ans: [] };
 
   // ID soal dari posisinya, sehingga typo boleh diperbaiki. Soal baru ditambahkan di akhir daftar.
   [['twk', window.DATA_TWK], ['tkp', window.DATA_TKP], ['twksim', window.DATA_TWK_SIM], ['tkpsim', window.DATA_TKP_SIM], ['verbal', window.DATA_VERBAL]]
@@ -234,7 +234,7 @@
     if (!runs.length) { box.append(el('p', 'muted', 'Belum ada. Riwayat muncul di sini setelah kamu menekan "Lihat hasil" di akhir latihan.')); return box; }
     runs.slice(0, semuaRiwayat ? runs.length : 5).forEach((r) => {
       const d = new Date(r.t);
-      const lab = d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }) + ' · ' + (r.materi === 'lama' ? 'Materi lama' : r.materi === 'tambahan' ? 'Materi tambahan' : r.materi === 'salah' ? 'Soal salah' : 'Paket ' + r.paket + ' ' + ({ sim: 'Simulasi 110', all: 'Semua', tiu: 'TIU', twk: 'TWK', tkp: 'TKP' }[r.materi] || ''));
+      const lab = d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }) + ' · ' + (r.materi === 'lama' ? 'Materi lama' : r.materi === 'tambahan' ? 'Materi tambahan' : r.materi === 'salah' ? 'Soal salah' : 'Paket ' + r.paket + ' ' + ({ sim: 'Simulasi 110', all: 'Latihan pendek', tiu: 'TIU', twk: 'TWK', tkp: 'TKP' }[r.materi] || ''));
       const nilai = SUBS.map((k) => nilaiTes(r, k));
       const sc = Object.keys(r.by || {}).map((k) => { const v = nilaiTes(r, k); return NAMA[k] + ' ' + (v == null ? Math.round((r.by[k].s / r.by[k].m) * 100) + '%' : v); }).join(' · ');
       const row = el('div', 'hrow', lab + ': ' + sc);
@@ -264,7 +264,7 @@
 
   function home() {
     app.dataset.view = 'home';
-    if (['lama', 'tambahan', 'salah'].includes(state.materi)) state.materi = 'all';
+    if (['all', 'lama', 'tambahan', 'salah'].includes(state.materi)) state.materi = 'sim';
     app.replaceChildren();
     const tm = el('div', 'tema'); tm.setAttribute('aria-label', 'Tema');
     [['sistem', 'Sistem'], ['terang', 'Terang'], ['gelap', 'Gelap']].forEach(([k, t]) => {
@@ -306,7 +306,7 @@
     const m = el('section', 'card');
     m.append(el('h2', null, 'Pilih materi'));
     const mr = el('div', 'chips');
-    [['sim', 'Simulasi', '110 soal'], ['all', 'Semua', '55 soal'], ['tiu', 'TIU', '35 soal'], ['twk', 'TWK', '30 soal'], ['tkp', 'TKP', '45 soal']].forEach(([k, t, s]) => {
+    [['sim', 'Simulasi', '110 soal'], ['tiu', 'TIU', '35 soal'], ['twk', 'TWK', '30 soal'], ['tkp', 'TKP', '45 soal']].forEach(([k, t, s]) => {
       const b = el('button', 'chip' + (state.materi === k ? ' on' : ''));
       b.append(el('span', 'chip-t', t), el('span', 'chip-s', s));
       b.onclick = () => { state.materi = k; home(); };
@@ -328,7 +328,10 @@
     const xtra = el('section', 'card');
     xtra.append(el('h2', null, 'Materi tambahan'), el('p', 'muted', 'Untung persen dari modal (10 soal), lalu perbandingan X dan Y: harga beli, kecepatan, harga per kodi, dan persamaan (10 soal).'));
     const xb = el('button', 'ghost', 'Mulai Materi Tambahan'); xb.onclick = () => { state.materi = 'tambahan'; startRun(); };
-    xtra.append(xb); app.append(xtra);
+    xtra.append(xb);
+    xtra.append(el('p', 'muted', 'Latihan pendek: 55 soal (TIU 21, TWK 17, TKP 17) dari Paket ' + state.paket + '. Semuanya bagian dari Simulasi paket itu, jadi bukan soal baru.'));
+    const pb = el('button', 'ghost', 'Mulai Latihan Pendek'); pb.onclick = () => { state.materi = 'all'; startRun(); };
+    xtra.append(pb); app.append(xtra);
     const old = el('section', 'card');
     old.append(el('h2', null, 'Menu khusus: Materi lama'), el('p', 'muted', 'Analogi verbal, figural ketidaksamaan, dan soal data cukup sudah tidak ada di kisi-kisi 2026, tetapi tetap di sini untuk belajar. 35 soal, isinya sama untuk semua paket, lengkap dengan pembahasan dan cara cepat.'));
     const ob = el('button', 'ghost', 'Mulai Materi Lama'); ob.onclick = () => { state.materi = 'lama'; startRun(); };
