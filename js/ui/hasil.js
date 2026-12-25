@@ -45,7 +45,7 @@
 
     const rv = el('section', 'card');
     rv.append(el('h2', null, bad.length ? 'Yang perlu diulang (' + bad.length + ')' : 'Semua benar'));
-    bad.forEach(({ q, a }) => {
+    const ulasan = ({ q, a }) => {
       const d = el('details', 'rev');
       d.append(el('summary', null, NAMA[q.sub] + ' · ' + q.bab + ': ' + q.q.split('\n')[0].slice(0, 80) + '…'));
       d.append(el('p', 'qtext', q.q));
@@ -62,8 +62,15 @@
       d.append(el('div', 'lab', 'Pembahasan'), el('p', 'ex', q.e));
       { const vz = A.bahas.ilustrasi(q); if (vz) d.append(vz); }
       d.append(A.bahas.caraCepat(q));
-      rv.append(d);
-    });
+      return d;
+    };
+    // Simulasi bisa berisi 110 soal: tampilkan 10 dulu supaya halaman tidak terlalu panjang.
+    rv.append(...bad.slice(0, 10).map(ulasan));
+    if (bad.length > 10) {
+      const lagi = el('button', 'ghost', 'Tampilkan ' + (bad.length - 10) + ' soal lainnya');
+      lagi.onclick = () => { lagi.remove(); rv.append(...bad.slice(10).map(ulasan)); };
+      rv.append(lagi);
+    }
     app.append(rv);
 
     const w = el('div', 'actions');

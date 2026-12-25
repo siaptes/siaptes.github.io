@@ -48,10 +48,12 @@
 
     const box = el('section', 'card');
     box.append(el('h2', null, 'Pilih paket'));
-    const row = el('div', 'chips');
+    const row = el('div', 'chips paket');
     for (let p = 1; p <= 5; p++) {
       const b = el('button', 'chip' + (state.paket === p ? ' on' : ''));
-      b.append(el('span', 'chip-t', 'Paket ' + p));
+      const nama = el('span', 'chip-t'); nama.append(el('span', 'chip-awal', 'Paket '), String(p));
+      b.setAttribute('aria-label', 'Paket ' + p);
+      b.append(nama);
       b.onclick = () => { state.paket = p; menu(); };
       row.append(b);
     }

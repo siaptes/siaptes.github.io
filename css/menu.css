@@ -4,7 +4,7 @@
 .hero h1 { margin: 0; font-size: 28px; letter-spacing: -.025em; line-height: 1.2; }
 .hero p { margin: 2px 0 0; color: var(--muted); font-size: 14px; }
 .tema { display: flex; gap: 2px; padding: 3px; background: var(--soft); border-radius: 99px; }
-.tema button { min-height: 40px; padding: 4px 12px; font-size: 13px; border: 0; border-radius: 99px; background: none; color: var(--muted); }
+.tema button { min-height: 44px; padding: 4px 12px; font-size: 13px; border: 0; border-radius: 99px; background: none; color: var(--muted); }
 .tema button.on { background: var(--card); color: var(--ink); font-weight: 650; box-shadow: 0 1px 3px rgb(0 0 0 / .14); }
 .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 18px; padding: 4px; background: var(--soft); border-radius: 14px; max-width: 420px; }
 .tab { min-height: 44px; border: 0; border-radius: 10px; background: none; font-weight: 650; color: var(--muted); }
@@ -39,6 +39,10 @@ button.angka:hover { border-color: var(--brand); }
 @media (max-width: 480px) {
   .hero p { display: none; }
   .materi { grid-template-columns: 1fr 1fr; }
+  /* Lima paket sebaris: cukup angkanya, judul kartu sudah menyebut "paket". */
+  .paket { grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .paket .chip { text-align: center; padding: 10px 0; }
+  .chip-awal { display: none; }
   .angka { padding: 12px; }
   .angka-baris { gap: 6px; }
   .angka-kotak { padding: 8px; }
