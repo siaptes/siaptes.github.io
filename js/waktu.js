@@ -28,5 +28,10 @@
     });
     return Object.keys(by).map((sub) => ({ sub, n: by[sub].n, lewat: by[sub].lewat, rata: Math.round(by[sub].ms / by[sub].n / 1000), saran: Math.round(by[sub].saran / by[sub].n) }));
   }
-  window.WAKTU = { anjuran, rentang, batas, jam, lama, rataRata };
+  // Menggabungkan rata-rata beberapa latihan, ditimbang menurut jumlah soal yang dijawab.
+  function gabung(daftar) {
+    const n = daftar.reduce((a, x) => a + x.n, 0), timbang = (k) => Math.round(daftar.reduce((a, x) => a + x[k] * x.n, 0) / n);
+    return n ? { n, rata: timbang('rata'), saran: timbang('saran') } : null;
+  }
+  window.WAKTU = { anjuran, rentang, batas, jam, lama, rataRata, gabung };
 })();

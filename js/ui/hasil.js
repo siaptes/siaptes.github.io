@@ -6,16 +6,18 @@
   const { skor: score, maks } = window.DRILL;
   const { selisih, jepit } = window.NILAI;
 
+  const detikTotal = () => state.pakai.reduce((x, y) => x + (y || 0), 0) / 1000;
   function simpan(by, bad) {
+    const waktu = { total: Math.round(detikTotal()), sub: Object.fromEntries(window.WAKTU.rataRata(state.qs, state.ans, state.pakai).map(({ sub, n, rata, saran }) => [sub, { n, rata, saran }])) };
     const weak = {}; bad.forEach(({ q }) => { weak[q.bab] = (weak[q.bab] || 0) + 1; });
-    const rec = { ...A.hasilPerSoal(), t: Date.now(), paket: state.paket, materi: state.materi, by: Object.fromEntries(Object.keys(by).map((k) => [k, { s: by[k].s, m: by[k].m, n: by[k].n }])), weak };
+    const rec = { ...A.hasilPerSoal(), t: Date.now(), paket: state.paket, materi: state.materi, by: Object.fromEntries(Object.keys(by).map((k) => [k, { s: by[k].s, m: by[k].m, n: by[k].n }])), weak, waktu };
     window.RIWAYAT.tambah(rec);
   }
 
   // Waktu total dan rata-rata per soal dibanding anjuran.
   function waktuBox() {
     const { batas, lama, rataRata } = window.WAKTU;
-    const b = el('section', 'card'), total = state.pakai.reduce((x, y) => x + (y || 0), 0) / 1000, jatah = batas(state.materi, state.qs);
+    const b = el('section', 'card'), total = detikTotal(), jatah = batas(state.materi, state.qs);
     b.append(el('h2', null, 'Waktu pengerjaan'), el('div', total > jatah ? 'kl-no' : 'kl-ok', 'Terpakai ' + lama(total) + ' dari ' + lama(jatah)));
     rataRata(state.qs, state.ans, state.pakai).forEach((x) => {
       b.append(el('div', x.rata > x.saran ? 'kl-no' : 'kl-ok', NAMA[x.sub] + ': rata-rata ' + x.rata + ' detik per soal (anjuran ' + x.saran + '), ' + x.lewat + ' dari ' + x.n + ' soal lewat anjuran'));

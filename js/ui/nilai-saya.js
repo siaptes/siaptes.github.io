@@ -109,6 +109,19 @@
     box.append(el('p', 'muted', 'Garis = batas lulus (TWK 65, TIU 80, TKP 166), segitiga = target. Perkiraan kasar, bukan jaminan; mengulang paket yang sama membuat nilai naik karena hafal.'));
     return box;
   }
+  // Waktu baru dicatat sejak ada timer, jadi riwayat lama tidak punya.
+  const waktuSub = (r) => (r.waktu && r.waktu.sub) || {};
+  function waktuBox(runs) {
+    const box = el('section', 'card');
+    box.append(el('h2', null, 'Rata-rata waktu per soal'));
+    const urut = [...runs].sort((a, b) => b.t - a.t);
+    SUBS.forEach((k) => {
+      const x = window.WAKTU.gabung(urut.filter((r) => nilaiTes(r, k) != null && waktuSub(r)[k]).slice(0, 3).map((r) => waktuSub(r)[k]));
+      if (x) box.append(el('div', 'wrow ' + (x.rata > x.saran ? 'kl-no' : 'kl-ok'), NAMA[k] + ': ' + x.rata + ' detik (anjuran ' + x.saran + ')'));
+    });
+    box.append(el('p', 'muted', box.querySelector('.wrow') ? 'Dari 3 latihan terakhir tiap tes, hanya soal yang dijawab.' : 'Belum ada. Waktu mulai dicatat dari latihan berikutnya; latihan sebelum ada timer tidak punya catatan waktu.'));
+    return box;
+  }
   function histBox(runs) {
     const box = el('section', 'card');
     box.append(el('h2', null, 'Riwayat tes (' + runs.length + ')'));
@@ -123,6 +136,8 @@
         const lulus = SUBS.every((k, i) => nilai[i] >= UJIAN[k].pass);
         row.append(el('div', lulus ? 'kl-ok' : 'kl-no', 'Total ' + nilai.reduce((a, b) => a + b, 0) + ' dari 550: ' + (lulus ? 'lulus passing grade' : 'belum lulus passing grade')));
       }
+      const w = SUBS.filter((k) => waktuSub(r)[k]).map((k) => NAMA[k] + ' ' + waktuSub(r)[k].rata);
+      if (w.length) row.append(el('div', 'hwaktu', 'Waktu ' + window.WAKTU.lama(r.waktu.total) + '. Rata-rata per soal: ' + w.join(', ') + ' detik'));
       box.append(row);
     });
     if (runs.length > 5) {
@@ -143,5 +158,5 @@
     return box;
   }
 
-  A.nilai = { babBox, skorCard, grafikBox, targetBox, kuatLemahBox, histBox };
+  A.nilai = { babBox, skorCard, grafikBox, targetBox, kuatLemahBox, waktuBox, histBox };
 })();

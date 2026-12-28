@@ -52,7 +52,7 @@
     app.append(tabs);
     if (state.tab === 'nilai') {
       app.append(A.nilai.targetBox(runs));
-      [A.nilai.grafikBox(runs), A.nilai.kuatLemahBox(runs), A.nilai.histBox(runs)].forEach((b) => { if (b) app.append(b); });
+      [A.nilai.grafikBox(runs), A.nilai.waktuBox(runs), A.nilai.kuatLemahBox(runs), A.nilai.histBox(runs)].forEach((b) => { if (b) app.append(b); });
       return;
     }
     app.append(A.nilai.skorCard(runs));

@@ -34,6 +34,7 @@
 .ex-scale.ok { color: var(--good); }
 .ex-scale.no { color: var(--bad); }
 .hrow { font-size: 13.5px; padding: 8px 0; border-top: 1px solid var(--line); }
+.hwaktu { color: var(--muted); }
 .rev { border-top: 1px solid var(--line); padding: 10px 0; }
 .rev summary { cursor: pointer; font-size: 14.5px; }
 .rev .qtext { font-size: 15px; margin-top: 10px; }
