@@ -5,12 +5,12 @@
   const T = (bab, q, opsi, e, t) => ({ bab, q, opsi, e, t });
   const soal = [
     T(B, 'Serangan siber melumpuhkan sistem pembayaran di beberapa kota. Sekelompok mahasiswa informatika membantu warga dan pedagang mengamankan akun mereka. Ditinjau dari pertahanan negara, tindakan itu mencerminkan ....', [
-      ['bela negara nonfisik, karena keahlian dipakai menghadapi ancaman nonmiliter', 'Serangan siber adalah ancaman nonmiliter, dan mereka menghadapinya sesuai keahlian.'],
+      ['bela negara nonfisik, karena keahlian dipakai menghadapi ancaman nonmiliter', 'Mereka menghadapi serangan siber dengan keahlian, bukan dengan senjata.'],
       ['bela negara fisik, karena mereka turun langsung membantu warga di lapangan', 'Bela negara fisik berkaitan dengan menghadapi ancaman bersenjata, bukan sekadar hadir di lokasi.'],
       ['cinta tanah air, karena mereka peduli pada keadaan pedagang di kotanya', 'Kepeduliannya ada, tetapi belum menjawab kaitannya dengan pertahanan negara.'],
       ['solidaritas profesi, karena mereka memiliki latar pendidikan yang sama', 'Yang dibantu warga dan pedagang, bukan sesama rekan seprofesi.'],
       ['pelatihan dasar kemiliteran, karena mereka dilatih menghadapi serangan', 'Tidak ada latihan militer dalam cerita ini.']],
-      'Pertanyaannya memberi batas "ditinjau dari pertahanan negara". Beberapa opsi terdengar benar, tetapi hanya satu yang menghubungkan keahlian warga dengan ancaman terhadap negara.',
+      'Pertanyaannya memberi batas "ditinjau dari pertahanan negara". Beberapa opsi terdengar benar, tetapi hanya satu yang menghubungkan keahlian warga dengan ancaman terhadap negara. Serangan siber disebut sebagai salah satu wujud ancaman dalam Pasal 4 ayat (3) UU Nomor 23 Tahun 2019.',
       'Garis bawahi sudut pandang di soal ("ditinjau dari ..."). Opsi yang benar secara umum tetapi keluar dari sudut pandang itu adalah jebakan.'),
     T(K, 'Seorang pekerja asing tinggal di Surabaya dengan izin tinggal yang sah. Menurut Pasal 26 UUD NRI 1945, ia termasuk ....', [
       ['penduduk, tetapi bukan warga negara Indonesia', 'Pasal 26 ayat (2): penduduk ialah WNI dan orang asing yang bertempat tinggal di Indonesia.'],
@@ -147,7 +147,7 @@
       ['disahkan lebih dulu oleh Mahkamah Konstitusi sebelum diumumkan', 'MK tidak mengesahkan hasil pemeriksaan keuangan.'],
       ['diserahkan kepada Komisi Yudisial untuk ditindaklanjuti', 'KY berurusan dengan hakim, bukan keuangan negara.'],
       ['disimpan oleh kementerian yang diperiksa sebagai bahan evaluasi', 'Hasilnya tidak hanya untuk pihak yang diperiksa.']],
-      'Pasal 23E: BPK bebas dan mandiri memeriksa pengelolaan keuangan negara, hasilnya diserahkan kepada DPR, DPD, dan DPRD, lalu ditindaklanjuti lembaga perwakilan atau badan sesuai undang-undang.',
+      'Pasal 23E: BPK bebas dan mandiri memeriksa pengelolaan keuangan negara, hasilnya diserahkan kepada DPR, DPD, dan DPRD, lalu ditindaklanjuti lembaga perwakilan dan/atau badan sesuai dengan undang-undang.',
       'BPK = memeriksa. DPR = menindaklanjuti. Pengadilan = menghukum. Opsi yang menukar peran langsung salah.'),
     T(B, 'Kapal nelayan Indonesia sering bertemu kapal asing yang mencuri ikan di perairan perbatasan. Peran nelayan yang paling tepat dalam bela negara adalah ....', [
       ['mencatat posisi kapal asing dan melaporkannya kepada petugas patroli', 'Nelayan membantu sesuai kemampuan, penindakannya oleh aparat.'],
