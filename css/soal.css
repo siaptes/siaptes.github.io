@@ -15,6 +15,7 @@
 .mchip { min-width: 34px; height: 34px; padding: 0 6px; border: 1.5px solid var(--line); border-radius: 9px; background: var(--card); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .mchip.gap { margin-left: 8px; }
 .mchip.cur { outline: 2px solid var(--brand); outline-offset: 1px; }
+.mchip.isi { background: var(--brand-bg); border-color: var(--brand); color: var(--brand-ink); }
 .mchip.ok { background: var(--good-bg); border-color: var(--good-line); color: var(--good); }
 .mchip.no { background: var(--bad-bg); border-color: var(--bad-line); color: var(--bad); }
 .mchip.md { background: var(--mid-bg); border-color: var(--mid-line); color: var(--mid); }
@@ -30,6 +31,8 @@
 .opts { display: grid; gap: 8px; }
 .opt { display: flex; gap: 12px; align-items: flex-start; text-align: left; width: 100%; min-height: 50px; padding: 12px; background: var(--card); border: 1.5px solid var(--line); border-radius: var(--r); }
 .opt:not(:disabled):hover { border-color: var(--brand); background: var(--brand-bg); }
+.opt[aria-pressed=true] { border-color: var(--brand); background: var(--brand-bg); }
+.opt[aria-pressed=true] .ltr { background: var(--brand); color: var(--on-brand); }
 .opt[hidden] { display: none; }
 .opt:disabled { color: inherit; }
 .ltr { flex: none; width: 26px; height: 26px; border-radius: 8px; background: var(--soft); display: grid; place-items: center; font-weight: 700; font-size: 13px; }

@@ -31,6 +31,7 @@ button.angka:hover { border-color: var(--brand); }
 .chip.on { border-color: var(--brand); background: var(--brand-bg); color: var(--brand-ink); }
 .chip-t { display: block; font-weight: 650; }
 .chip-s { display: block; font-size: 12.5px; color: var(--muted); }
+.chips.mode { grid-template-columns: 1fr 1fr; }
 .skormat { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 14px; }
 /* Satu kolom: tombol Mulai menempel di bawah layar, tidak perlu menggulir untuk memulai. */
 @media (max-width: 899px) {

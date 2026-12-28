@@ -24,7 +24,7 @@
   function infoWaktu(k) {
     const { rentang, batas, lama } = window.WAKTU;
     const saran = k === 'sim' ? SUBS.map((s) => NAMA[s] + ' ' + rentang(s)).join(', ') + ' detik' : rentang(k) + ' detik' + (k === 'tiu' ? ' tergantung tipe soal' : '');
-    return 'Waktu ' + lama(batas(k, window.DRILL.build(state.paket, k))) + '. Anjuran per soal: ' + saran + '. Timer berhenti saat kamu membaca pembahasan.';
+    return 'Waktu ' + lama(batas(k, window.DRILL.build(state.paket, k))) + '. Anjuran per soal: ' + saran + '.';
   }
 
   function menu() {
@@ -97,6 +97,17 @@
       m.append(info);
     }
     utama.append(m);
+
+    const md = el('section', 'card'), mb = el('div', 'chips mode');
+    [[false, 'Belajar', 'Jawaban langsung muncul'], [true, 'Ujian', 'Jawaban muncul di akhir']].forEach(([u, t, s]) => {
+      const b = el('button', 'chip' + (state.ujian === u ? ' on' : '')); b.setAttribute('aria-pressed', String(state.ujian === u));
+      b.append(el('span', 'chip-t', t), el('span', 'chip-s', s));
+      b.onclick = () => { A.pilihMode(u); menu(); }; mb.append(b);
+    });
+    md.append(el('h2', null, 'Pilih mode'), mb, el('p', 'muted', state.ujian
+      ? 'Jawaban boleh diganti sampai selesai. Timer jalan terus, dan latihan selesai sendiri saat waktu habis.'
+      : 'Jawaban terkunci setelah dipilih. Timer berhenti saat kamu membaca pembahasan.'));
+    utama.append(md);
 
     const go = el('button', 'primary mulai', 'Mulai Paket ' + state.paket);
     go.onclick = A.mulai;

@@ -19,6 +19,7 @@
   function kuis() {
     A.timer.berhenti();
     app.dataset.view = 'quiz';
+    const ujian = A.sedangUjian();
     const q = state.qs[state.i];
     const done = state.ans[state.i];
     app.replaceChildren();
@@ -35,7 +36,7 @@
     const top = el('div', 'top'); top.append(el('div', 'tag', NAMA[q.sub] + ' · ' + q.bab));
     const prog = el('div', 'prog'); const pb = el('div', 'prog-b'); pb.style.width = ((state.i + (done ? 1 : 0)) / state.qs.length) * 100 + '%'; prog.append(pb);
     app.append(nav, A.timer.kotak(), top, prog);
-    { const sj = skorJalan(q.sub); if (sj) app.append(sj); }
+    if (!ujian) { const sj = skorJalan(q.sub); if (sj) app.append(sj); }
     app.append(numberMap());
     { const cur = document.querySelector('.mchip.cur'); if (cur && cur.scrollIntoView) { const m = cur.parentNode; m.scrollLeft = cur.offsetLeft - m.clientWidth / 2 + cur.offsetWidth / 2; } }
 
@@ -47,14 +48,15 @@
       const b = el('button', 'opt' + (o.svg ? ' figopt' : ''));
       const tx = el('span', 'otx'); if (o.svg) tx.innerHTML = o.svg; else tx.textContent = o.t;
       b.append(el('span', 'ltr', A.LETTERS[i]), tx);
-      b.onclick = () => choose(i);
+      if (ujian) b.setAttribute('aria-pressed', String(!!done && done.pick === i));
+      b.onclick = () => (ujian ? pilih(i) : choose(i));
       list.append(b);
     });
     card.append(list);
     app.append(card);
 
     const fb = el('div', 'fb'); fb.id = 'fb'; app.append(fb);
-    if (done) paint(); else {
+    if (done && !ujian) paint(); else if (!ujian) {
       const skip = el('button', 'link skip', 'Menyerah, tampilkan jawaban'); skip.onclick = () => choose(-1);
       app.append(skip);
     }
@@ -82,13 +84,20 @@
     prev.onclick = () => { state.i--; kuis(); };
     const last = state.i + 1 === state.qs.length;
     const next = el('button', 'primary half', last ? 'Lihat hasil' : 'Berikutnya ›');
-    next.onclick = () => { if (last) A.hasil(); else { state.i++; kuis(); } };
+    next.onclick = () => { if (last) selesai(next); else { state.i++; kuis(); } };
     w.append(prev, next);
-    if (state.ans[state.i]) w.classList.add('dock');
+    if (state.ans[state.i] || A.sedangUjian()) w.classList.add('dock');
     const wrap = document.createDocumentFragment();
-    const fin = el('button', 'link skip', 'Selesai, lihat hasil sekarang'); fin.onclick = () => A.hasil();
+    const fin = el('button', 'link skip', 'Selesai, lihat hasil sekarang'); fin.onclick = () => selesai(fin);
     wrap.append(w, fin);
     return wrap;
+  }
+
+  // Di Mode ujian hasil tidak bisa dibatalkan, jadi perlu dua kali tekan.
+  function selesai(tombol) {
+    if (!A.sedangUjian() || tombol.dataset.yakin) return A.hasil();
+    const kosong = state.qs.filter((q, i) => !state.ans[i]).length;
+    tombol.dataset.yakin = '1'; tombol.textContent = (kosong ? kosong + ' soal belum dijawab. ' : '') + 'Tekan lagi untuk selesai';
   }
 
   // Deretan nomor soal: klik untuk loncat ke soal mana pun (tanpa mengunci jawaban).
@@ -98,7 +107,7 @@
       const a = state.ans[i];
       let cls = 'mchip';
       if (i === state.i) cls += ' cur';
-      if (a) cls += a.pick < 0 ? ' sk' : score(q, a) === maks(q) ? ' ok' : q.sub === 'tkp' ? ' md' : ' no';
+      if (a && A.sedangUjian()) cls += ' isi'; else if (a) cls += a.pick < 0 ? ' sk' : score(q, a) === maks(q) ? ' ok' : q.sub === 'tkp' ? ' md' : ' no';
       if (i > 0 && state.qs[i - 1].sub !== q.sub) cls += ' gap';
       const b = el('button', cls, String(i + 1));
       b.title = NAMA[q.sub] + ' · ' + q.bab;
@@ -106,6 +115,13 @@
       m.append(b);
     });
     return m;
+  }
+
+  // Mode ujian: menandai pilihan tanpa memberi tahu benar atau salah; boleh diganti kapan saja.
+  function pilih(i) {
+    state.ans[state.i] = { pick: i };
+    document.querySelectorAll('.opt').forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
+    document.querySelector('.mchip.cur').classList.add('isi');
   }
 
   function choose(i) {

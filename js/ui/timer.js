@@ -1,4 +1,6 @@
-// Timer di layar soal. Jalan hanya selama soal belum dijawab, jadi membaca pembahasan tidak memakan waktu.
+// Timer di layar soal.
+// Mode belajar: jalan hanya selama soal belum dijawab, jadi membaca pembahasan tidak memakan waktu.
+// Mode ujian: jalan terus, juga saat tab ditutupi, dan latihan selesai sendiri saat waktu habis.
 (function () {
   const A = window.APP;
   const { el, state, app } = A;
@@ -7,26 +9,29 @@
 
   function catat() {
     const kini = Date.now();
-    // Laptop tidur bisa membuat jeda panjang; itu bukan waktu mengerjakan.
-    state.pakai[nomor] = (state.pakai[nomor] || 0) + Math.min(Math.max(0, kini - sejak), 3000);
+    // Laptop tidur bisa membuat jeda panjang; di Mode belajar itu bukan waktu mengerjakan.
+    const jeda = Math.max(0, kini - sejak);
+    state.pakai[nomor] = (state.pakai[nomor] || 0) + (A.sedangUjian() ? jeda : Math.min(jeda, 3000));
     sejak = kini;
   }
   function berhenti() {
     if (!detak) return;
     clearInterval(detak); detak = null; catat();
   }
+  const sisaWaktu = () => batas(state.materi, state.qs) - state.pakai.reduce((a, b) => a + (b || 0), 0) / 1000;
   function tulis() {
-    const sisa = batas(state.materi, state.qs) - state.pakai.reduce((a, b) => a + (b || 0), 0) / 1000;
+    const sisa = sisaWaktu();
     const ms = state.pakai[state.i] || 0, saran = anjuran(state.qs[state.i]);
     paketEl.textContent = sisa > 0 ? 'Sisa ' + jam(Math.ceil(sisa)) : 'Waktu habis, lewat ' + jam(sisa);
     paketEl.classList.toggle('lewat', sisa <= 0);
-    soalEl.textContent = (state.ans[state.i] ? 'Selesai ' : 'Soal ini ') + jam(ms / 1000) + ' / ' + jam(saran);
+    soalEl.textContent = (state.ans[state.i] && !A.sedangUjian() ? 'Selesai ' : 'Soal ini ') + jam(ms / 1000) + ' / ' + jam(saran);
     soalEl.classList.toggle('lewat', ms / 1000 > saran);
   }
   function jalan() {
-    if (detak || document.hidden || app.dataset.view !== 'quiz' || state.ans[state.i]) return;
+    if (detak || app.dataset.view !== 'quiz') return;
+    if (!A.sedangUjian() && (document.hidden || state.ans[state.i])) return;
     nomor = state.i; sejak = Date.now();
-    detak = setInterval(() => { catat(); tulis(); }, 500);
+    detak = setInterval(() => { catat(); if (A.sedangUjian() && sisaWaktu() <= 0) A.hasil(); else tulis(); }, 500);
   }
   function kotak() {
     const d = el('div', 'waktu'); d.setAttribute('role', 'timer');
@@ -34,7 +39,7 @@
     d.append(paketEl, soalEl); tulis();
     return d;
   }
-  document.addEventListener('visibilitychange', () => { if (document.hidden) berhenti(); else jalan(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden && !A.sedangUjian()) berhenti(); else jalan(); });
 
   A.timer = { kotak, jalan, berhenti };
 })();

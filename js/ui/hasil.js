@@ -10,7 +10,7 @@
   function simpan(by, bad) {
     const waktu = { total: Math.round(detikTotal()), sub: Object.fromEntries(window.WAKTU.rataRata(state.qs, state.ans, state.pakai).map(({ sub, n, rata, saran }) => [sub, { n, rata, saran }])) };
     const weak = {}; bad.forEach(({ q }) => { weak[q.bab] = (weak[q.bab] || 0) + 1; });
-    const rec = { ...A.hasilPerSoal(), t: Date.now(), paket: state.paket, materi: state.materi, by: Object.fromEntries(Object.keys(by).map((k) => [k, { s: by[k].s, m: by[k].m, n: by[k].n }])), weak, waktu };
+    const rec = { ...A.hasilPerSoal(), t: Date.now(), paket: state.paket, materi: state.materi, by: Object.fromEntries(Object.keys(by).map((k) => [k, { s: by[k].s, m: by[k].m, n: by[k].n }])), weak, waktu, ...(state.ujian && { mode: 'ujian' }) };
     window.RIWAYAT.tambah(rec);
   }
 
@@ -23,11 +23,22 @@
       b.append(el('div', x.rata > x.saran ? 'kl-no' : 'kl-ok', NAMA[x.sub] + ': rata-rata ' + x.rata + ' detik per soal (anjuran ' + x.saran + '), ' + x.lewat + ' dari ' + x.n + ' soal lewat anjuran'));
     });
     b.append(el('p', 'muted', 'Rata-rata dihitung dari soal yang dijawab. Anjuran detik per soal bukan aturan resmi; yang resmi hanya 100 menit untuk 110 soal.'));
+    const d = el('details', 'rinci'), isi = el('div', 'tiap');
+    d.append(el('summary', null, 'Waktu tiap soal'), el('p', 'muted', 'Merah = lewat anjuran. Tekan untuk membuka soalnya.'), isi);
+    state.qs.forEach((q, i) => {
+      const detik = (state.pakai[i] || 0) / 1000;
+      const c = el('button', 'mchip' + (detik > window.WAKTU.anjuran(q) ? ' no' : ''), (i + 1) + ' · ' + window.WAKTU.jam(detik));
+      c.title = NAMA[q.sub] + ' · ' + q.bab + ', anjuran ' + window.WAKTU.jam(window.WAKTU.anjuran(q));
+      c.onclick = () => { state.i = i; A.kuis(); }; isi.append(c);
+    });
+    b.append(d);
     return b;
   }
 
   function hasil() {
     A.timer.berhenti();
+    // Mode ujian: soal kosong dihitung dilewati, supaya pembahasannya terbuka saat ditinjau.
+    if (A.sedangUjian()) state.qs.forEach((q, i) => { if (!state.ans[i]) state.ans[i] = { pick: -1 }; });
     app.dataset.view = 'result';
     app.replaceChildren();
     const hd = el('header', 'hero'); hd.append(el('h1', null, state.materi === 'lama' ? 'Hasil Materi Lama' : state.materi === 'tambahan' ? 'Hasil Materi Tambahan' : state.materi === 'salah' ? 'Hasil Ulang Soal Salah' : state.materi === 'sim' ? 'Hasil Simulasi Paket ' + state.paket : 'Hasil Paket ' + state.paket)); app.append(hd);

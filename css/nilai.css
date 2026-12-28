@@ -39,5 +39,8 @@
 .rev summary { cursor: pointer; font-size: 14.5px; }
 .rev .qtext { font-size: 15px; margin-top: 10px; }
 .rev .lab { margin-top: 8px; }
+.rinci { margin-top: 10px; }
+.rinci summary { cursor: pointer; font-size: 14.5px; font-weight: 600; }
+.tiap { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 .rv p { margin: 2px 0 0; }
 .rv svg { vertical-align: middle; }
