@@ -225,7 +225,8 @@
   const putar = (a, n) => (((a + n) % 8) + 8) % 8;
   const titikDi = (a, r) => { const x = (a * Math.PI) / 4; return [(30 + r * Math.sin(x)).toFixed(1), (30 - r * Math.cos(x)).toFixed(1)]; };
 
-  // s = { b: bentuk, isi, d: bentuk dalam, p: arah panah, t: arah titik hitam, o: arah titik putih, g: jumlah garis kecil, l: [garis] }
+  // s = { b: bentuk, isi, d: bentuk dalam, p: arah panah, t: arah titik hitam, o: arah titik putih, g: jumlah garis kecil, l: [garis],
+  //       c: petak hitam pada kisi 3 × 3 (0 sampai 8), k: empat bentuk kecil dari atas searah jarum jam }
   function teks(s) {
     const x = [];
     if (s.b) x.push(s.b + (s.isi ? ' berisi' : ' kosong'));
@@ -235,6 +236,8 @@
     if (s.o != null) x.push('titik putih di ' + ARAH[s.o]);
     if (s.g) x.push(s.g + ' garis kecil');
     if (s.l) x.push('garis ' + s.l.join(', '));
+    if (s.c) x.push('petak hitam ' + s.c.join(' '));
+    if (s.k) x.push('keliling ' + s.k.join(', '));
     return x.join(', ');
   }
   function bentuk(nama, r, cy, isi) {
@@ -252,6 +255,8 @@
     [['t', INK], ['o', '#fff']].forEach(([k, warna]) => { if (s[k] != null) { const [x, y] = titikDi(s[k], 23.5); h += `<circle cx="${x}" cy="${y}" r="3.4" fill="${warna}" stroke="${INK}" stroke-width="1.6"/>`; } });
     for (let i = 0; i < (s.g || 0); i++) h += `<path d="M${30 + (i - (s.g - 1) / 2) * 6} 45V54" stroke="${INK}" stroke-width="2" stroke-linecap="round"/>`;
     if (s.l) h += `<path d="${s.l.map((x) => GARIS[x]).join('')}" fill="none" stroke="${INK}" stroke-width="2.6" stroke-linecap="round"/>`;
+    if (s.c) for (let i = 0; i < 9; i++) h += `<rect x="${9 + (i % 3) * 14}" y="${9 + Math.floor(i / 3) * 14}" width="14" height="14" fill="${s.c.includes(i) ? INK : '#fff'}" stroke="${INK}" stroke-width="1.4"/>`;
+    if (s.k) s.k.forEach((nama, i) => { const [x, y] = titikDi(i * 2, 18); h += `<g transform="translate(${x - 30} ${y - 30})">${bentuk(nama.replace(' hitam', ''), 7.5, 30, nama.endsWith(' hitam'))}</g>`; });
     return h + '</svg>';
   }
   const tanya = (u) => `<svg viewBox="0 0 60 60" width="${u || 64}" height="${u || 64}" role="img" aria-label="tanda tanya"><rect x=".75" y=".75" width="58.5" height="58.5" rx="4" fill="#fbfaf7" stroke="#8a1c1c" stroke-dasharray="4 3"/><text x="30" y="40" text-anchor="middle" font-size="28" font-weight="700" fill="#8a1c1c" font-family="system-ui,sans-serif">?</text></svg>`;
@@ -330,4 +335,6 @@
   // Latihan pendek (21 soal): 3 verbal, 13 numerik, 5 figural, seperti paket lain.
   const PENDEK = [0, 2, 6, 8, 9, 10, 11, 14, 15, 16, 17, 18, 20, 22, 23, 24, 26, 28, 30, 32, 33];
   root.TIU_KHUSUS = { 6: { semua, pendek: PENDEK } };
+  // Dipakai juga oleh js/paket7.js.
+  root.ALAT_TIU = { bx, rantai, PK, LAMA, pasangan, bagi, kali, persen, cukup, putar, gambar, tanya, baris, kisi, cincin, pisah, panah, soalGambar, serial, deret5, analogi, beda };
 })(window);

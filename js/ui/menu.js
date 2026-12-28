@@ -10,12 +10,15 @@
     twk: 'Tes Wawasan Kebangsaan. Bela negara, integritas, empat konsensus kebangsaan (Pancasila, UUD 1945, NKRI, Bhinneka Tunggal Ika), Bahasa Indonesia.',
     tkp: 'Tes Karakteristik Pribadi. Tiap opsi punya skor 1 sampai 5; pilih yang menuntaskan masalah.',
     sim: 'Seperti ujian asli: 110 soal (TIU 35, TWK 30, TKP 45), tanpa timer. Semua soal berasal dari paket yang kamu pilih.',
-    tambahan: 'Tipe soal tambahan di luar 6 paket. Isinya sama untuk semua paket.',
+    tambahan: 'Tipe soal tambahan di luar 7 paket. Isinya sama untuk semua paket.',
     lama: 'Materi yang dihapus dari kisi-kisi 2026 (analogi verbal, figural ketidaksamaan, dan data cukup), tetap ada untuk belajar. Isinya sama untuk semua paket, jadi pilihan paket diabaikan.',
   };
 
-  // Paket 6 mengikuti pola tryout terbaru, jadi isinya sedikit berbeda dari paket lain.
-  const INFO_6 = 'Paket 6 mengikuti pola tryout terbaru. 6 dari 35 soal TIU (analogi verbal, data cukup, ketidaksamaan) tidak ada di kisi-kisi 2026, tetapi masih muncul di tryout.';
+  // Paket 6 dan 7 mengikuti pola tryout, jadi isinya sedikit berbeda dari paket lain.
+  const INFO_TO = {
+    6: 'Paket 6 mengikuti pola tryout terbaru. 6 dari 35 soal TIU (analogi verbal, data cukup, ketidaksamaan) tidak ada di kisi-kisi 2026, tetapi masih muncul di tryout.',
+    7: 'Paket 7 lebih berat di data cukup, tabel angka, dan figural. 11 dari 35 soal TIU (analogi verbal, data cukup, ketidaksamaan) tidak ada di kisi-kisi 2026, tetapi masih muncul di tryout.',
+  };
 
   function menu() {
     app.dataset.view = 'home';
@@ -72,8 +75,8 @@
       b.onclick = () => { state.materi = k; menu(); };
       mr.append(b);
     });
-    m.append(mr, el('p', 'muted', state.paket === 6 && state.materi === 'tiu' ? INFO_6 : INFO[state.materi]));
-    if (state.paket === 6 && state.materi !== 'tiu') m.append(el('p', 'muted', INFO_6));
+    m.append(mr, el('p', 'muted', INFO_TO[state.paket] && state.materi === 'tiu' ? INFO_TO[state.paket] : INFO[state.materi]));
+    if (INFO_TO[state.paket] && state.materi !== 'tiu') m.append(el('p', 'muted', INFO_TO[state.paket]));
     const k = state.materi;
     if (UJIAN[k]) {
       const v = terakhir(runs, k), t = jepit(k, A.target[k]), pg = UJIAN[k].pass;
