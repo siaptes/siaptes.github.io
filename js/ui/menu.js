@@ -9,7 +9,7 @@
     tiu: 'Tes Intelegensi Umum. Fokus numerik (berhitung, deret angka, perbandingan kuantitatif, soal cerita), plus penalaran induktif dan 6 soal figural (serial, analogi, matriks).',
     twk: 'Tes Wawasan Kebangsaan. Bela negara, integritas, empat konsensus kebangsaan (Pancasila, UUD 1945, NKRI, Bhinneka Tunggal Ika), Bahasa Indonesia.',
     tkp: 'Tes Karakteristik Pribadi. Tiap opsi punya skor 1 sampai 5; pilih yang menuntaskan masalah.',
-    sim: 'Seperti ujian asli: 110 soal (TIU 35, TWK 30, TKP 45), tanpa timer. Semua soal berasal dari paket yang kamu pilih.',
+    sim: 'Seperti ujian asli: 110 soal (TIU 35, TWK 30, TKP 45). Semua soal berasal dari paket yang kamu pilih.',
     tambahan: 'Tipe soal tambahan di luar 7 paket. Isinya sama untuk semua paket.',
     lama: 'Materi yang dihapus dari kisi-kisi 2026 (analogi verbal, figural ketidaksamaan, dan data cukup), tetap ada untuk belajar. Isinya sama untuk semua paket, jadi pilihan paket diabaikan.',
   };
@@ -20,7 +20,15 @@
     7: 'Paket 7 lebih berat di data cukup, tabel angka, dan figural. 11 dari 35 soal TIU (analogi verbal, data cukup, ketidaksamaan) tidak ada di kisi-kisi 2026, tetapi masih muncul di tryout.',
   };
 
+  // Batas waktu paket dan anjuran detik per soal untuk materi yang dipilih.
+  function infoWaktu(k) {
+    const { ANJURAN, batas, lama } = window.WAKTU;
+    const saran = k === 'sim' ? 'TWK ' + ANJURAN.twk + ', TIU ' + ANJURAN.tiu + ', TKP ' + ANJURAN.tkp + ' detik' : ANJURAN[k] + ' detik';
+    return 'Waktu ' + lama(batas(k, window.DRILL.build(state.paket, k))) + '. Anjuran per soal: ' + saran + '. Timer berhenti saat kamu membaca pembahasan.';
+  }
+
   function menu() {
+    A.timer.berhenti();
     app.dataset.view = 'home';
     if (['all', 'lama', 'tambahan', 'salah'].includes(state.materi)) state.materi = 'sim';
     app.replaceChildren();
@@ -78,6 +86,7 @@
     m.append(mr, el('p', 'muted', INFO_TO[state.paket] && state.materi === 'tiu' ? INFO_TO[state.paket] : INFO[state.materi]));
     if (INFO_TO[state.paket] && state.materi !== 'tiu') m.append(el('p', 'muted', INFO_TO[state.paket]));
     const k = state.materi;
+    m.append(el('p', 'muted', infoWaktu(k)));
     if (UJIAN[k]) {
       const v = terakhir(runs, k), t = jepit(k, A.target[k]), pg = UJIAN[k].pass;
       const info = el('div', 'skormat');

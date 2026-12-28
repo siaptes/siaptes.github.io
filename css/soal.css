@@ -3,6 +3,9 @@
 .count { color: var(--muted); white-space: nowrap; font-size: 13px; font-variant-numeric: tabular-nums; }
 .top { font-size: 13px; margin-bottom: 8px; }
 .tag { display: inline-block; padding: 3px 10px; border-radius: 99px; background: var(--brand-bg); color: var(--brand-ink); font-weight: 650; }
+.waktu { position: sticky; top: 0; z-index: 2; display: flex; justify-content: space-between; gap: 10px; margin-bottom: 8px; padding: 8px 0; background: var(--bg); color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+.waktu b { color: var(--ink); }
+.waktu .lewat { color: var(--bad); font-weight: 650; }
 .prog { height: 6px; background: var(--line); border-radius: 6px; overflow: hidden; }
 .prog-b { height: 100%; background: var(--brand); border-radius: 6px; }
 .skorjalan { display: flex; flex-wrap: wrap; gap: 2px 14px; align-items: baseline; margin-top: 10px; font-size: 14px; color: var(--muted); }

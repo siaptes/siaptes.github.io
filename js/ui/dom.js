@@ -6,8 +6,8 @@
   let target = {};
   try { target = JSON.parse(localStorage.getItem(LS_TARGET) || '{}') || {}; } catch (e) { /* pakai bawaan */ }
 
-  // ans[i] = { pick: indeks opsi atau -1 jika dilewati }
-  const state = { paket: 1, materi: 'sim', qs: [], i: 0, ans: [], saved: false, tab: 'latihan', semuaRiwayat: false };
+  // ans[i] = { pick: indeks opsi atau -1 jika dilewati }; pakai[i] = milidetik mengerjakan soal i
+  const state = { paket: 1, materi: 'sim', qs: [], i: 0, ans: [], pakai: [], saved: false, tab: 'latihan', semuaRiwayat: false };
 
   window.APP = {
     app, el, state, target,

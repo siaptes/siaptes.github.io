@@ -6,8 +6,9 @@
   const { skor: score, maks } = window.DRILL;
   const { UJIAN, selisih, jepit } = window.NILAI;
 
-  function mulai() { state.qs = window.DRILL.build(state.paket, state.materi); state.i = 0; state.ans = []; state.saved = false; kuis(); }
-  function ulang(qs) { state.materi = 'salah'; state.qs = qs; state.i = 0; state.ans = []; state.saved = false; kuis(); }
+  function buka(qs) { A.timer.berhenti(); state.qs = qs; state.i = 0; state.ans = []; state.pakai = []; state.saved = false; kuis(); }
+  function mulai() { buka(window.DRILL.build(state.paket, state.materi)); }
+  function ulang(qs) { state.materi = 'salah'; buka(qs); }
 
   function hasilPerSoal() {
     const salah = [], benar = [];
@@ -16,6 +17,7 @@
   }
 
   function kuis() {
+    A.timer.berhenti();
     app.dataset.view = 'quiz';
     const q = state.qs[state.i];
     const done = state.ans[state.i];
@@ -32,7 +34,7 @@
     nav.append(menu, el('div', 'count', 'Soal ' + (state.i + 1) + ' dari ' + state.qs.length));
     const top = el('div', 'top'); top.append(el('div', 'tag', NAMA[q.sub] + ' · ' + q.bab));
     const prog = el('div', 'prog'); const pb = el('div', 'prog-b'); pb.style.width = ((state.i + (done ? 1 : 0)) / state.qs.length) * 100 + '%'; prog.append(pb);
-    app.append(nav, top, prog);
+    app.append(nav, A.timer.kotak(), top, prog);
     { const sj = skorJalan(q.sub); if (sj) app.append(sj); }
     app.append(numberMap());
     { const cur = document.querySelector('.mchip.cur'); if (cur && cur.scrollIntoView) { const m = cur.parentNode; m.scrollLeft = cur.offsetLeft - m.clientWidth / 2 + cur.offsetWidth / 2; } }
@@ -57,6 +59,7 @@
       app.append(skip);
     }
     app.append(controls());
+    A.timer.jalan();
     window.scrollTo(0, 0);
   }
 
@@ -107,6 +110,7 @@
 
   function choose(i) {
     if (state.ans[state.i]) return;
+    A.timer.berhenti();
     state.ans[state.i] = { pick: i };
     kuis();
   }
