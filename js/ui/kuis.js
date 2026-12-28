@@ -6,7 +6,7 @@
   const { skor: score, maks } = window.DRILL;
   const { UJIAN, selisih, jepit } = window.NILAI;
 
-  function buka(qs) { A.timer.berhenti(); state.qs = qs; state.i = 0; state.ans = []; state.pakai = []; state.saved = false; kuis(); }
+  function buka(qs) { A.timer.berhenti(); A.sesi.lepas(); state.qs = qs; state.i = 0; state.ans = []; state.pakai = []; state.saved = false; kuis(); }
   function mulai() { buka(window.DRILL.build(state.paket, state.materi)); }
   function ulang(qs) { state.materi = 'salah'; buka(qs); }
 
@@ -29,6 +29,7 @@
       if (state.saved || !state.ans.some(Boolean)) return A.menu();
       // Dua kali tekan: tanpa dialog confirm(), yang bisa diblokir di dalam bingkai artifact.
       if (!menu.dataset.yakin) { menu.dataset.yakin = '1'; menu.textContent = 'Jawaban belum selesai. Tekan lagi untuk keluar'; return; }
+      A.timer.berhenti(); A.sesi.hapus();
       window.RIWAYAT.tambah({ t: Date.now(), parsial: true, ...hasilPerSoal() });
       A.menu();
     };
@@ -62,6 +63,7 @@
     }
     app.append(controls());
     A.timer.jalan();
+    A.sesi.simpan();
     window.scrollTo(0, 0);
   }
 
@@ -122,6 +124,7 @@
     state.ans[state.i] = { pick: i };
     document.querySelectorAll('.opt').forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
     document.querySelector('.mchip.cur').classList.add('isi');
+    A.sesi.simpan();
   }
 
   function choose(i) {

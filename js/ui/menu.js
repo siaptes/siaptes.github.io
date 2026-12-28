@@ -55,6 +55,7 @@
       [A.nilai.grafikBox(runs), A.nilai.waktuBox(runs), A.nilai.kuatLemahBox(runs), A.nilai.histBox(runs)].forEach((b) => { if (b) app.append(b); });
       return;
     }
+    { const s = A.sesi.kartu(); if (s) app.append(s); }
     app.append(A.nilai.skorCard(runs));
 
     const utama = el('div'), samping = el('div'), kolom = el('div', 'kolom');

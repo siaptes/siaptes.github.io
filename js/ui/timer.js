@@ -5,7 +5,7 @@
   const A = window.APP;
   const { el, state, app } = A;
   const { anjuran, batas, jam } = window.WAKTU;
-  let detak = null, sejak = 0, nomor = 0, paketEl, soalEl;
+  let detak = null, hitung = 0, sejak = 0, nomor = 0, paketEl, soalEl;
 
   function catat() {
     const kini = Date.now();
@@ -16,7 +16,7 @@
   }
   function berhenti() {
     if (!detak) return;
-    clearInterval(detak); detak = null; catat();
+    clearInterval(detak); detak = null; catat(); A.sesi.simpan();
   }
   const sisaWaktu = () => batas(state.materi, state.qs) - state.pakai.reduce((a, b) => a + (b || 0), 0) / 1000;
   function tulis() {
@@ -31,7 +31,7 @@
     if (detak || app.dataset.view !== 'quiz') return;
     if (!A.sedangUjian() && (document.hidden || state.ans[state.i])) return;
     nomor = state.i; sejak = Date.now();
-    detak = setInterval(() => { catat(); if (A.sedangUjian() && sisaWaktu() <= 0) A.hasil(); else tulis(); }, 500);
+    detak = setInterval(() => { catat(); if (++hitung % 10 === 0) A.sesi.simpan(); if (A.sedangUjian() && sisaWaktu() <= 0) A.hasil(); else tulis(); }, 500);
   }
   function kotak() {
     const d = el('div', 'waktu'); d.setAttribute('role', 'timer');
@@ -39,7 +39,12 @@
     d.append(paketEl, soalEl); tulis();
     return d;
   }
-  document.addEventListener('visibilitychange', () => { if (document.hidden && !A.sedangUjian()) berhenti(); else jalan(); });
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) jalan();
+    else if (!A.sedangUjian()) berhenti();
+    // HP bisa membuang halaman yang ditinggal, jadi waktunya disimpan sebelum itu.
+    else if (detak) { catat(); A.sesi.simpan(); }
+  });
 
   A.timer = { kotak, jalan, berhenti };
 })();

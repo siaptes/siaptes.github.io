@@ -63,7 +63,7 @@
     });
     sum.append(el('p', 'muted', 'Skor ujian di atas hanya perkiraan: persentase benar dikali nilai maksimal tiap tes (TWK 150, TIU 175, TKP 225). Soal di sini buatan sendiri, jadi hanya untuk gambaran.'));
     app.append(sum, waktuBox());
-    if (!state.saved) { state.saved = true; simpan(by, bad); }
+    if (!state.saved) { state.saved = true; simpan(by, bad); A.sesi.hapus(); }
 
     const kl = el('section', 'card');
     kl.append(el('h2', null, 'Kuat dan lemah di latihan ini'), A.nilai.babBox(state.qs.map((q, i) => ({ sub: q.sub, bab: q.bab, benar: score(q, state.ans[i]) === maks(q) })), 2));

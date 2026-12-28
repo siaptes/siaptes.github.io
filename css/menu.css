@@ -20,6 +20,7 @@ button.angka:hover { border-color: var(--brand); }
 .angka-kotak .nama { font-weight: 700; color: var(--ink); }
 .angka-pesan { display: block; margin-top: 12px; font-size: 14px; }
 .angka-go { display: block; color: var(--brand-ink); font-size: 13px; font-weight: 650; }
+.sesi { border-color: var(--brand); }
 
 .kolom { display: grid; gap: 0 14px; align-items: start; }
 .kolom > div { min-width: 0; }
