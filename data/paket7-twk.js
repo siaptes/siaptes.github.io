@@ -73,7 +73,7 @@
       ['Panitia membagikan nomor antrean kepada peserta sebelum pintu ruang ujian dibuka.', 'Pelaku, tindakan, dan urutan waktunya jelas.'],
       ['Karena hujan deras, upacara dipindahkan dari lapangan ke aula sekolah.', 'Hubungan sebab dan akibatnya jelas.'],
       ['Selain murah, bahan bangunan itu mudah diperoleh di berbagai daerah.', 'Kedua bagian membahas subjek yang sama.'],
-      ['Petugas mencatat nama, alamat, dan nomor telepon setiap pengunjung.', 'Rinciannya sejajar, semuanya kata benda.']],
+      ['Petugas mencatat nama, alamat, dan nomor telepon setiap pengunjung.', 'Perinciannya sejajar, semuanya kata benda.']],
       'Pada anak kalimat tanpa subjek, pelakunya harus sama dengan subjek induk kalimat. Perbaikannya: "Setelah memeriksa jembatan selama tiga jam, tim teknis menemukan beberapa retakan."',
       'Kalau kalimat diawali "Setelah/Saat/Dengan + kata kerja", tanyakan "siapa yang melakukannya?". Jawabannya harus muncul tepat setelah koma.'),
     T(I, 'Seorang kepala dinas menolak memakai mobil dinas untuk mengantar anaknya, walaupun rute sekolah searah dengan kantornya. Nilai utama yang ia tunjukkan adalah ....', [

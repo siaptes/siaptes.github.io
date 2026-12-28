@@ -102,7 +102,7 @@
         'Cek di mana koma tidak boleh ada: sesudah "dan", dan di antara predikat dengan objeknya. Perincian dipisah koma, unsur terakhir didahului "dan".'),
       T('NASIONALISME', 'Ketua pertama Badan Penyelidik Usaha-Usaha Persiapan Kemerdekaan Indonesia (BPUPKI) adalah ....',
         ['dr. K.R.T. Radjiman Wedyodiningrat', 'Soekarno', 'Mohammad Hatta', 'Muhammad Yamin', 'Soepomo'],
-        'BPUPKI dibentuk 1945 dengan ketua dr. K.R.T. Radjiman Wedyodiningrat. Soekarno, Hatta, Yamin, dan Soepomo adalah anggota yang menyampaikan gagasan dasar negara.',
+        'BPUPKI dibentuk 1945 dengan ketua dr. K.R.T. Radjiman Wedyodiningrat. Yamin, Soepomo, dan Soekarno adalah anggota yang menyampaikan gagasan dasar negara.',
         'Hafal: Ketua BPUPKI = Radjiman Wedyodiningrat. Tokoh lain (Yamin, Soepomo, Soekarno) menyampaikan usulan dasar negara.'),
     ],
     4: [
@@ -163,7 +163,7 @@
       T('BAHASA INDONESIA', 'Padanan kata "download" dalam bahasa Indonesia adalah ....',
         ['Mengunduh', 'Mengunggah', 'Menyimpan', 'Menghapus', 'Membagikan'],
         'Download = mengunduh (mengambil berkas dari internet). Upload = mengunggah.',
-        'Hafal pasangan: unduh (download), unggah (upload), tautan (link), pindai (scan), surel (e-mail).'),
+        'Hafal pasangan: unduh (download), unggah (upload), tautan (link), pindai (scan), posel (e-mail, sering juga disebut surel).'),
       T('BAHASA INDONESIA', 'Kalimat yang menggunakan huruf kapital dengan benar adalah ....',
         ['Kantor kami berada di sebelah timur Jalan Merdeka, tidak jauh dari Pasar Baru.', 'Kantor kami berada di sebelah Timur Jalan Merdeka, tidak jauh dari pasar Baru.', 'Kantor kami berada di Sebelah timur jalan Merdeka, tidak jauh dari Pasar Baru.', 'Kantor kami berada di sebelah timur jalan merdeka, tidak jauh dari pasar baru.', 'kantor kami berada di sebelah Timur Jalan Merdeka tidak jauh dari Pasar baru.'],
         'Arah mata angin tidak dikapitalkan bila bukan nama. Nama jalan dan nama tempat tiap unsurnya dikapitalkan; awal kalimat dikapitalkan.',

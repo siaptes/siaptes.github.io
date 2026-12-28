@@ -7,7 +7,7 @@
   const soal = [
     T(J, 'Anda dan instansi mitra menyusun laporan bersama. Jumlah penerima bantuan di data Anda 1.240 orang, sedangkan data mitra 1.310 orang. Anda ....', [
       ['mengajak mitra mencocokkan data dan menyepakati satu angka beserta sumbernya', 'Selisih diselesaikan berdua dan hasilnya bisa ditelusuri.'],
-      ['meminta mitra mengirim rincian datanya, lalu Anda sendiri yang mencocokkannya', 'Selisih ditelusuri, tetapi mitra belum ikut menyepakati hasilnya.'],
+      ['meminta mitra mengirim perincian datanya, lalu Anda sendiri yang mencocokkannya', 'Selisih ditelusuri, tetapi mitra belum ikut menyepakati hasilnya.'],
       ['mencantumkan kedua angka itu dalam laporan disertai catatan bahwa data kedua instansi berbeda', 'Jujur, tetapi pembaca tetap tidak tahu angka yang benar.'],
       ['memakai angka mitra supaya kerja sama tetap berjalan baik', 'Hubungan terjaga, tetapi kebenaran data dikorbankan.'],
       ['memakai angka Anda tanpa memberi tahu mitra tentang perbedaan itu', 'Menutupi masalah dan merusak kepercayaan.']],

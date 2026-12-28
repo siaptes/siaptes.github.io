@@ -56,10 +56,10 @@
       ['negara-negara bagian dalam RIS melebur kembali menjadi negara kesatuan', 'Mosi ini membuka jalan kembalinya NKRI pada 17 Agustus 1950.'],
       ['Irian Barat diserahkan kepada Indonesia melalui pengawasan PBB', 'Itu hasil Perjanjian New York pada 1962.'],
       ['Indonesia menjadi negara serikat yang bekerja sama dengan Belanda', 'Bentuk serikat justru yang ingin diakhiri.'],
-      ['Konstituante dibubarkan dan UUD 1945 diberlakukan kembali', 'Itu isi Dekrit Presiden 5 Juli 1959.'],
+      ['Konstituante dibubarkan dan UUD 1945 diberlakukan kembali', 'Itu isi Dekret Presiden 5 Juli 1959.'],
       ['laut di antara pulau-pulau menjadi bagian wilayah Indonesia', 'Itu Deklarasi Djuanda pada 1957.']],
       'Hasil Konferensi Meja Bundar membuat Indonesia berbentuk serikat (RIS). Mosi Integral mendorong negara bagian bersatu lagi, dan NKRI kembali berdiri pada 17 Agustus 1950.',
-      '"Integral" berarti utuh. Ingat pasangannya: Djuanda 1957 = laut, Dekrit 1959 = kembali ke UUD 1945, New York 1962 = Irian Barat.'),
+      '"Integral" berarti utuh. Ingat pasangannya: Djuanda 1957 = laut, Dekret 1959 = kembali ke UUD 1945, New York 1962 = Irian Barat.'),
     T(S, 'Cermati kalimat-kalimat berikut.\n(1) Setelah itu, petugas memeriksa kelengkapan berkas.\n(2) Pemohon paspor mengambil nomor antrean di pintu masuk.\n(3) Jika berkas lengkap, pemohon difoto dan diwawancarai.\n(4) Nomor itu kemudian ditunjukkan kepada petugas loket.\n(5) Paspor dapat diambil beberapa hari setelah pembayaran.\nUrutan yang membentuk paragraf padu adalah ....', [
       ['(2), (4), (1), (3), (5)', 'Ambil nomor, tunjukkan, berkas diperiksa, difoto, lalu paspor diambil.'],
       ['(2), (1), (4), (3), (5)', '"Nomor itu" terpisah dari kalimat (2) yang dirujuknya.'],
@@ -187,7 +187,7 @@
       ['warung wajib menyediakan tempat sampah terpilah', 'Penjelas, dan kata "wajib" tidak ada di teks.'],
       ['pengunjung pantai masih sering membuang sampah sembarangan', 'Teks tidak menyebut hal itu masih sering terjadi.'],
       ['kebersihan pantai bergantung pada teguran petugas', 'Teguran hanya satu dari tiga langkah.']],
-      'Tiga kalimat pertama berisi rincian, kalimat terakhir merangkumnya dengan "berkat semua langkah itu". Gagasan utamanya ada di akhir (paragraf induktif).',
+      'Tiga kalimat pertama berisi perincian, kalimat terakhir merangkumnya dengan "berkat semua langkah itu". Gagasan utamanya ada di akhir (paragraf induktif).',
       'Cari kalimat yang merangkum. Penandanya: "berkat semua itu", "jadi", "dengan demikian".'),
     T(K, 'Dalam otonomi daerah, urusan yang tetap menjadi kewenangan pemerintah pusat adalah ....', [
       ['penetapan kebijakan moneter nasional', 'Moneter dan fiskal nasional termasuk urusan yang dipegang pusat.'],
