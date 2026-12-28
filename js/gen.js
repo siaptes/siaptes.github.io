@@ -15,7 +15,7 @@
     for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
     return a;
   }
-  const fmt = (n) => String(n).replace(/\bx(?=(\d{3})+(?!\d))/g, '.');
+  const fmt = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
   // opts[0] selalu kunci; app.js mengacak urutan saat ditampilkan.
   function numOpts(r, ans, step, prefix, suffix) {
     prefix = prefix || ''; suffix = suffix || '';
@@ -185,8 +185,8 @@
       const a = ri(r, 2, 5), k = ri(r, 2, 3), c = ri(r, 1, 4); let t = a; seq.push(t);
       for (let n = 0; n < 5; n++) { t = t * k + c; seq.push(t); }
       ans = seq.pop();
-      vz = [{ k: 'chain', cap: 'Tiap langkah: × ' + k + ' lalu + ' + c, items: [...seq.map((x) => bx(x)), bx(ans, 'key')], arr: seq.map(() => '× ' + k + ' + ' + c) }];
-      e = `Polanya: suku berikutnya = suku sebelumnya × ${k} + ${c}. Maka setelah ${seq[seq.length - 1]} adalah ${seq[seq.length - 1]} × ${k} + ${c} = ${ans}.`;
+      vz = [{ k: 'chain', cap: 'Tiap langkah: × ' + k + ' lalu + ' + c, items: [...seq.map((x) => bx(x)), bx(fmt(ans), 'key')], arr: seq.map(() => '× ' + k + ' + ' + c) }];
+      e = `Polanya: suku berikutnya = suku sebelumnya × ${k} + ${c}. Maka setelah ${seq[seq.length - 1]} adalah ${seq[seq.length - 1]} × ${k} + ${c} = ${fmt(ans)}.`;
     } else if (type === 2) {
       const a = ri(r, 3, 12), p = ri(r, 2, 5), b = ri(r, 30, 50), q = ri(r, 2, 4);
       for (let n = 0; n < 7; n++) seq.push(n % 2 === 0 ? a + p * (n / 2) : b - q * ((n - 1) / 2));
@@ -280,11 +280,11 @@
   // Penjabaran cara hitung persen dan pecahan, selalu lewat langkah mudah.
   function pctBlocks(p, A) {
     const P = (p * A) / 100;
-    if (p === 10) return [{ k: 'chain', cap: `Cara hitung ${p}% × ${A}: 10% artinya bagi 10`, items: [bx(A), bx(P, 'key')], arr: ['÷ 10'] }];
-    if (p === 25) return [{ k: 'chain', cap: `Cara hitung ${p}% × ${A}: 25% artinya bagi 4`, items: [bx(A), bx(P, 'key')], arr: ['÷ 4'] }];
-    if (p === 75) return [{ k: 'chain', cap: `Cara hitung ${p}% × ${A}: 75% = 3 × 25%, 25% artinya bagi 4`, items: [bx(A), bx(A / 4, '', '25%'), bx(P, 'key')], arr: ['÷ 4', '× 3'] }];
-    if (p === 15) return [{ k: 'chain', cap: `Cara hitung ${p}% × ${A}: 15% = 10% + 5%, dan 5% = setengah dari 10%`, items: [bx(A), bx(A / 10, '', '10%'), bx(A / 20, '', '5%'), bx(P, 'key', '10% + 5%')], arr: ['÷ 10', '÷ 2', '+ 10%'] }];
-    return [{ k: 'chain', cap: `Cara hitung ${p}% × ${A}: cari 10% dulu (bagi 10), lalu kali ${p / 10}`, items: [bx(A), bx(A / 10, '', '10%'), bx(P, 'key', p + '%')], arr: ['÷ 10', '× ' + p / 10] }];
+    if (p === 10) return [{ k: 'chain', cap: `Cara hitung ${p}% × ${fmt(A)}: 10% artinya bagi 10`, items: [bx(fmt(A)), bx(fmt(P), 'key')], arr: ['÷ 10'] }];
+    if (p === 25) return [{ k: 'chain', cap: `Cara hitung ${p}% × ${fmt(A)}: 25% artinya bagi 4`, items: [bx(fmt(A)), bx(fmt(P), 'key')], arr: ['÷ 4'] }];
+    if (p === 75) return [{ k: 'chain', cap: `Cara hitung ${p}% × ${fmt(A)}: 75% = 3 × 25%, 25% artinya bagi 4`, items: [bx(fmt(A)), bx(fmt(A / 4), '', '25%'), bx(fmt(P), 'key')], arr: ['÷ 4', '× 3'] }];
+    if (p === 15) return [{ k: 'chain', cap: `Cara hitung ${p}% × ${fmt(A)}: 15% = 10% + 5%, dan 5% = setengah dari 10%`, items: [bx(fmt(A)), bx(fmt(A / 10), '', '10%'), bx(fmt(A / 20), '', '5%'), bx(fmt(P), 'key', '10% + 5%')], arr: ['÷ 10', '÷ 2', '+ 10%'] }];
+    return [{ k: 'chain', cap: `Cara hitung ${p}% × ${fmt(A)}: cari 10% dulu (bagi 10), lalu kali ${p / 10}`, items: [bx(fmt(A)), bx(fmt(A / 10), '', '10%'), bx(fmt(P), 'key', p + '%')], arr: ['÷ 10', '× ' + p / 10] }];
   }
   function fracBlock(fn, fd, B) {
     const u = B / fd;
@@ -348,8 +348,8 @@
       q: `Hasil dari ${a} × ${b} + ${a} × ${c} − ${a} × ${d} adalah ....`,
       o: numOpts(r, ans, a, '', ''), k: 0,
       st: ['Cari angka yang muncul di setiap perkalian.', 'Keluarkan angka itu, sisanya masuk dalam kurung.', 'Hitung isi kurung dulu, baru kalikan.'],
-      v: [{ k: 'chain', cap: 'Keluarkan ' + a + ', hitung isi kurung dulu', items: [bx(n, '', b + ' + ' + c + ' − ' + d), bx(ans, 'key', a + ' × ' + n)], arr: ['×' + a] }],
-      e: `${a} ada di setiap suku, jadi ${a} × (${b} + ${c} − ${d}) = ${a} × ${n} = ${ans}.`,
+      v: [{ k: 'chain', cap: 'Keluarkan ' + a + ', hitung isi kurung dulu', items: [bx(n, '', b + ' + ' + c + ' − ' + d), bx(fmt(ans), 'key', a + ' × ' + n)], arr: ['×' + a] }],
+      e: `${a} ada di setiap suku, jadi ${a} × (${b} + ${c} − ${d}) = ${a} × ${n} = ${fmt(ans)}.`,
     };
   }
 
