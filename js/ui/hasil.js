@@ -14,11 +14,11 @@
 
   // Waktu total dan rata-rata per soal dibanding anjuran.
   function waktuBox() {
-    const { ANJURAN, batas, lama, rataRata } = window.WAKTU;
+    const { batas, lama, rataRata } = window.WAKTU;
     const b = el('section', 'card'), total = state.pakai.reduce((x, y) => x + (y || 0), 0) / 1000, jatah = batas(state.materi, state.qs);
     b.append(el('h2', null, 'Waktu pengerjaan'), el('div', total > jatah ? 'kl-no' : 'kl-ok', 'Terpakai ' + lama(total) + ' dari ' + lama(jatah)));
     rataRata(state.qs, state.ans, state.pakai).forEach((x) => {
-      b.append(el('div', x.rata > ANJURAN[x.sub] ? 'kl-no' : 'kl-ok', NAMA[x.sub] + ': rata-rata ' + x.rata + ' detik per soal (anjuran ' + ANJURAN[x.sub] + '), ' + x.lewat + ' dari ' + x.n + ' soal lewat anjuran'));
+      b.append(el('div', x.rata > x.saran ? 'kl-no' : 'kl-ok', NAMA[x.sub] + ': rata-rata ' + x.rata + ' detik per soal (anjuran ' + x.saran + '), ' + x.lewat + ' dari ' + x.n + ' soal lewat anjuran'));
     });
     b.append(el('p', 'muted', 'Rata-rata dihitung dari soal yang dijawab. Anjuran detik per soal bukan aturan resmi; yang resmi hanya 100 menit untuk 110 soal.'));
     return b;

@@ -2,7 +2,7 @@
 (function () {
   const A = window.APP;
   const { el, state, app } = A;
-  const { ANJURAN, batas, jam } = window.WAKTU;
+  const { anjuran, batas, jam } = window.WAKTU;
   let detak = null, sejak = 0, nomor = 0, paketEl, soalEl;
 
   function catat() {
@@ -17,7 +17,7 @@
   }
   function tulis() {
     const sisa = batas(state.materi, state.qs) - state.pakai.reduce((a, b) => a + (b || 0), 0) / 1000;
-    const ms = state.pakai[state.i] || 0, saran = ANJURAN[state.qs[state.i].sub];
+    const ms = state.pakai[state.i] || 0, saran = anjuran(state.qs[state.i]);
     paketEl.textContent = sisa > 0 ? 'Sisa ' + jam(Math.ceil(sisa)) : 'Waktu habis, lewat ' + jam(sisa);
     paketEl.classList.toggle('lewat', sisa <= 0);
     soalEl.textContent = (state.ans[state.i] ? 'Selesai ' : 'Soal ini ') + jam(ms / 1000) + ' / ' + jam(saran);

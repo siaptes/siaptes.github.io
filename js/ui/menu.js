@@ -22,8 +22,8 @@
 
   // Batas waktu paket dan anjuran detik per soal untuk materi yang dipilih.
   function infoWaktu(k) {
-    const { ANJURAN, batas, lama } = window.WAKTU;
-    const saran = k === 'sim' ? 'TWK ' + ANJURAN.twk + ', TIU ' + ANJURAN.tiu + ', TKP ' + ANJURAN.tkp + ' detik' : ANJURAN[k] + ' detik';
+    const { rentang, batas, lama } = window.WAKTU;
+    const saran = k === 'sim' ? SUBS.map((s) => NAMA[s] + ' ' + rentang(s)).join(', ') + ' detik' : rentang(k) + ' detik' + (k === 'tiu' ? ' tergantung tipe soal' : '');
     return 'Waktu ' + lama(batas(k, window.DRILL.build(state.paket, k))) + '. Anjuran per soal: ' + saran + '. Timer berhenti saat kamu membaca pembahasan.';
   }
 
