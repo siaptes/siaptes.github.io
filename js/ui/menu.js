@@ -10,9 +10,12 @@
     twk: 'Tes Wawasan Kebangsaan. Bela negara, integritas, empat konsensus kebangsaan (Pancasila, UUD 1945, NKRI, Bhinneka Tunggal Ika), Bahasa Indonesia.',
     tkp: 'Tes Karakteristik Pribadi. Tiap opsi punya skor 1 sampai 5; pilih yang menuntaskan masalah.',
     sim: 'Seperti ujian asli: 110 soal (TIU 35, TWK 30, TKP 45), tanpa timer. Semua soal berasal dari paket yang kamu pilih.',
-    tambahan: 'Tipe soal tambahan di luar 5 paket. Isinya sama untuk semua paket.',
+    tambahan: 'Tipe soal tambahan di luar 6 paket. Isinya sama untuk semua paket.',
     lama: 'Materi yang dihapus dari kisi-kisi 2026 (analogi verbal, figural ketidaksamaan, dan data cukup), tetap ada untuk belajar. Isinya sama untuk semua paket, jadi pilihan paket diabaikan.',
   };
+
+  // Paket 6 mengikuti pola tryout terbaru, jadi isinya sedikit berbeda dari paket lain.
+  const INFO_6 = 'Paket 6 mengikuti pola tryout terbaru. 6 dari 35 soal TIU (analogi verbal, data cukup, ketidaksamaan) tidak ada di kisi-kisi 2026, tetapi masih muncul di tryout.';
 
   function menu() {
     app.dataset.view = 'home';
@@ -49,7 +52,7 @@
     const box = el('section', 'card');
     box.append(el('h2', null, 'Pilih paket'));
     const row = el('div', 'chips paket');
-    for (let p = 1; p <= 5; p++) {
+    for (let p = 1; p <= window.DRILL.JUMLAH_PAKET; p++) {
       const b = el('button', 'chip' + (state.paket === p ? ' on' : ''));
       const nama = el('span', 'chip-t'); nama.append(el('span', 'chip-awal', 'Paket '), String(p));
       b.setAttribute('aria-label', 'Paket ' + p);
@@ -69,7 +72,8 @@
       b.onclick = () => { state.materi = k; menu(); };
       mr.append(b);
     });
-    m.append(mr, el('p', 'muted', INFO[state.materi]));
+    m.append(mr, el('p', 'muted', state.paket === 6 && state.materi === 'tiu' ? INFO_6 : INFO[state.materi]));
+    if (state.paket === 6 && state.materi !== 'tiu') m.append(el('p', 'muted', INFO_6));
     const k = state.materi;
     if (UJIAN[k]) {
       const v = terakhir(runs, k), t = jepit(k, A.target[k]), pg = UJIAN[k].pass;
@@ -104,7 +108,7 @@
     old.append(el('h2', null, 'Menu khusus: Materi lama'), el('p', 'muted', 'Analogi verbal, figural ketidaksamaan, dan soal data cukup sudah tidak ada di kisi-kisi 2026, tetapi tetap di sini untuk belajar. 35 soal, isinya sama untuk semua paket, lengkap dengan pembahasan dan cara cepat.'));
     const ob = el('button', 'ghost', 'Mulai Materi Lama'); ob.onclick = () => { state.materi = 'lama'; A.mulai(); };
     old.append(ob); samping.append(old);
-    app.append(el('p', 'foot', 'Daftar materi mengikuti KepmenPANRB 674/2026 (Lampiran I huruf F). Soalnya buatan sendiri: figural memakai bentuk sederhana (huruf F), jadi tetap latih juga dengan bank soal bimbel.'));
+    app.append(el('p', 'foot', 'Daftar materi mengikuti KepmenPANRB 674/2026 (Lampiran I huruf F). Soalnya buatan sendiri: figural memakai bentuk sederhana, jadi tetap latih juga dengan bank soal bimbel.'));
   }
 
   A.menu = menu;

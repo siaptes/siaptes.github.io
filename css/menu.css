@@ -39,8 +39,8 @@ button.angka:hover { border-color: var(--brand); }
 @media (max-width: 480px) {
   .hero p { display: none; }
   .materi { grid-template-columns: 1fr 1fr; }
-  /* Lima paket sebaris: cukup angkanya, judul kartu sudah menyebut "paket". */
-  .paket { grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  /* Enam paket sebaris: cukup angkanya, judul kartu sudah menyebut "paket". */
+  .paket { grid-template-columns: repeat(6, 1fr); gap: 6px; }
   .paket .chip { text-align: center; padding: 10px 0; }
   .chip-awal { display: none; }
   .angka { padding: 12px; }

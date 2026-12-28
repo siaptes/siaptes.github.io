@@ -24,7 +24,7 @@
       const mx = 5;
       h += '<div class="vblk"><div class="vcap">Peta skor tiap opsi</div><div class="vcols">' + q.opts.map((o, i) => '<div class="vc"><span class="vcn">' + o.score + '</span><span class="vcb s' + o.score + '" data-h="' + o.score * 14 + '"></span><span class="vcl">' + A.LETTERS[i] + '</span></div>').join('') + '</div></div>';
     }
-    if (q.ev) h += '<div class="vblk"><div class="vcap">Ilustrasi (huruf F diputar, dicerminkan, diisi, atau diberi titik)</div>' + q.ev + '</div>';
+    if (q.ev) h += '<div class="vblk"><div class="vcap">' + (q.evt || 'Ilustrasi (huruf F diputar, dicerminkan, diisi, atau diberi titik)') + '</div>' + q.ev + '</div>';
     const vv = (q.v && q.v.length) ? q.v : (q.sub === 'twk' ? (window.DATA_VIZ_BAB || {})[q.bab] : null);
     if (vv) h += window.VIZ.render(vv);
     if (!h) return null;
