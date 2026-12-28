@@ -35,7 +35,7 @@
 .opt[aria-pressed=true] .ltr { background: var(--brand); color: var(--on-brand); }
 .opt[hidden] { display: none; }
 .opt:disabled { color: inherit; }
-.ltr { flex: none; width: 26px; height: 26px; border-radius: 8px; background: var(--soft); display: grid; place-items: center; font-weight: 700; font-size: 13px; }
+.ltr { flex: none; width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid var(--line); background: var(--card); display: grid; place-items: center; font-weight: 700; font-size: 13px; }
 .otx { flex: 1; min-width: 0; }
 .otag { font-size: 12px; font-weight: 700; color: var(--muted); }
 .otag .s { font-weight: 650; margin-left: 4px; }

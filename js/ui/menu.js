@@ -61,7 +61,9 @@
     const utama = el('div'), samping = el('div'), kolom = el('div', 'kolom');
     kolom.append(utama, samping); app.append(kolom);
 
-    const box = el('section', 'card');
+    const setelan = el('section', 'card setelan');
+    utama.append(setelan);
+    const box = el('div', 'langkah');
     box.append(el('h2', null, 'Pilih paket'));
     const row = el('div', 'chips paket');
     for (let p = 1; p <= window.DRILL.JUMLAH_PAKET; p++) {
@@ -73,9 +75,9 @@
       row.append(b);
     }
     box.append(row);
-    utama.append(box);
+    setelan.append(box);
 
-    const m = el('section', 'card');
+    const m = el('div', 'langkah');
     m.append(el('h2', null, 'Pilih materi'));
     const mr = el('div', 'chips materi');
     [['sim', 'Simulasi', '110 soal'], ['tiu', 'TIU', '35 soal'], ['twk', 'TWK', '30 soal'], ['tkp', 'TKP', '45 soal']].forEach(([k, t, s]) => {
@@ -97,9 +99,9 @@
       });
       m.append(info);
     }
-    utama.append(m);
+    setelan.append(m);
 
-    const md = el('section', 'card'), mb = el('div', 'chips mode');
+    const md = el('div', 'langkah'), mb = el('div', 'chips mode');
     [[false, 'Belajar', 'Jawaban langsung muncul'], [true, 'Ujian', 'Jawaban muncul di akhir']].forEach(([u, t, s]) => {
       const b = el('button', 'chip' + (state.ujian === u ? ' on' : '')); b.setAttribute('aria-pressed', String(state.ujian === u));
       b.append(el('span', 'chip-t', t), el('span', 'chip-s', s));
@@ -108,7 +110,7 @@
     md.append(el('h2', null, 'Pilih mode'), mb, el('p', 'muted', state.ujian
       ? 'Jawaban boleh diganti sampai selesai. Timer jalan terus, dan latihan selesai sendiri saat waktu habis.'
       : 'Jawaban terkunci setelah dipilih. Timer berhenti saat kamu membaca pembahasan.'));
-    utama.append(md);
+    setelan.append(md);
 
     const go = el('button', 'primary mulai', 'Mulai Paket ' + state.paket);
     go.onclick = A.mulai;
@@ -121,17 +123,18 @@
       const wb = el('button', 'ghost', 'Latih ' + wrong.length + ' soal'); wb.onclick = () => A.ulang(wrong);
       wc.append(wb); samping.append(wc);
     }
-    const xtra = el('section', 'card');
-    xtra.append(el('h2', null, 'Materi tambahan'), el('p', 'muted', 'Untung persen dari modal (10 soal), lalu perbandingan X dan Y: harga beli, kecepatan, harga per kodi, dan persamaan (10 soal).'));
-    const xb = el('button', 'ghost', 'Mulai Materi Tambahan'); xb.onclick = () => { state.materi = 'tambahan'; A.mulai(); };
-    xtra.append(xb);
-    xtra.append(el('p', 'muted', 'Latihan pendek: 55 soal (TIU 21, TWK 17, TKP 17) dari Paket ' + state.paket + '. Semuanya bagian dari Simulasi paket itu, jadi bukan soal baru.'));
-    const pb = el('button', 'ghost', 'Mulai Latihan Pendek'); pb.onclick = () => { state.materi = 'all'; A.mulai(); };
-    xtra.append(pb); samping.append(xtra);
-    const old = el('section', 'card');
-    old.append(el('h2', null, 'Menu khusus: Materi lama'), el('p', 'muted', 'Analogi verbal, figural ketidaksamaan, dan soal data cukup sudah tidak ada di kisi-kisi 2026, tetapi tetap di sini untuk belajar. 35 soal, isinya sama untuk semua paket, lengkap dengan pembahasan dan cara cepat.'));
-    const ob = el('button', 'ghost', 'Mulai Materi Lama'); ob.onclick = () => { state.materi = 'lama'; A.mulai(); };
-    old.append(ob); samping.append(old);
+    const lain = el('section', 'card lain');
+    lain.append(el('h2', null, 'Latihan lain'));
+    [['tambahan', 'Materi tambahan', '20 soal: untung persen dari modal, lalu perbandingan X dan Y.'],
+      ['all', 'Latihan pendek', '55 soal dari Paket ' + state.paket + ', bagian dari Simulasinya (bukan soal baru).'],
+      ['lama', 'Materi lama', '35 soal yang tidak ada di kisi-kisi 2026. Sama untuk semua paket.'],
+    ].forEach(([k, t, ket]) => {
+      const x = el('button', 'baris');
+      x.append(el('span', 'chip-t', t), el('span', 'chip-s', ket));
+      x.onclick = () => { state.materi = k; A.mulai(); };
+      lain.append(x);
+    });
+    samping.append(lain);
     app.append(el('p', 'foot', 'Daftar materi mengikuti KepmenPANRB 674/2026 (Lampiran I huruf F). Soalnya buatan sendiri: figural memakai bentuk sederhana, jadi tetap latih juga dengan bank soal bimbel.'));
   }
 

@@ -45,15 +45,30 @@
     const isi = el('div', 'ring-in'); isi.append(el('b', null, r.kini == null ? '–' : String(r.kini)), el('span', null, 'target ' + r.total));
     c.append(isi); return c;
   }
-  // Deretan angka TWK, TIU, TKP, dan total (rata-rata 3 latihan terakhir) di menu.
+  // Ornamen lembar jawaban: lima baris bulatan A sampai E, satu dihitamkan per baris.
+  function lembarJawaban() {
+    const l = el('span', 'ljk'); l.setAttribute('aria-hidden', 'true');
+    [1, 3, 0, 2, 4].forEach((isi, n) => {
+      l.append(el('span', 'ljk-no', String(n + 1)));
+      for (let i = 0; i < 5; i++) l.append(el('span', 'ljk-o' + (i === isi ? ' isi' : ''), A.LETTERS[i]));
+    });
+    return l;
+  }
+  // Panel utama di menu: skor TWK, TIU, TKP, total (rata-rata 3 latihan terakhir), atau ajakan kalau belum ada.
   function skorCard(runs) {
-    const r = ringkas(runs);
-    const b = el('button', 'card angka'); b.onclick = () => { state.tab = 'nilai'; A.menu(); };
+    const r = ringkas(runs), ada = r.sub.some((x) => x.h.rata != null);
+    const b = el('button', 'angka'); b.onclick = () => { state.tab = 'nilai'; A.menu(); };
+    const isi = el('span', 'angka-isi');
     const baris = el('span', 'angka-baris');
-    const kotak = (nama, nilai, t, cls) => { const k = el('span', 'angka-kotak' + cls); k.append(el('span', 'nama', nama), el('b', null, nilai == null ? '–' : String(nilai)), el('span', null, 'target ' + t)); return k; };
-    r.sub.forEach(({ k, t, h }) => baris.append(kotak(NAMA[k], h.rata, t, '')));
-    baris.append(kotak('Total', r.kini, r.total, ' total'));
-    b.append(baris, el('span', 'angka-pesan', r.pesan), el('span', 'angka-go', 'Lihat nilai dan atur target ›'));
+    const kotak = (nama, nilai, ket) => { const k = el('span', 'angka-kotak'); k.append(el('span', 'nama', nama), el('b', null, nilai == null ? '–' : String(nilai)), el('span', null, ket)); return k; };
+    if (ada) {
+      r.sub.forEach(({ k, t, h }) => baris.append(kotak(NAMA[k], h.rata, 'target ' + t)));
+      baris.append(kotak('Total', r.kini, 'target ' + r.total));
+    } else {
+      SUBS.forEach((k) => baris.append(kotak(NAMA[k], UJIAN[k].pass, 'batas lulus')));
+    }
+    isi.append(el('span', 'angka-judul', ada ? 'Nilai kamu sekarang' : 'Siap hadapi SKD?'), baris, el('span', 'angka-pesan', r.pesan), el('span', 'angka-go', 'Lihat nilai dan atur target ›'));
+    b.append(isi, lembarJawaban());
     return b;
   }
   // Skor 10 latihan terakhir per tes, dengan garis batas lulus.
