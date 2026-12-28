@@ -27,6 +27,14 @@
     return 'Waktu ' + lama(batas(k, window.DRILL.build(state.paket, k))) + '. Anjuran per soal: ' + saran + '.';
   }
 
+  // Ikon pilihan tema (buatan sendiri): layar, matahari, bulan.
+  const svg = (isi) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + isi + '</svg>';
+  const IKON = {
+    sistem: svg('<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>'),
+    terang: svg('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'),
+    gelap: svg('<path d="M20 14.5A8.5 8.5 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/>'),
+  };
+
   function menu() {
     A.timer.berhenti();
     app.dataset.view = 'home';
@@ -35,7 +43,8 @@
     const tm = el('div', 'tema'); tm.setAttribute('aria-label', 'Tema');
     [['sistem', 'Sistem'], ['terang', 'Terang'], ['gelap', 'Gelap']].forEach(([k, t]) => {
       const on = window.TEMA.pilihan() === k;
-      const b = el('button', on ? 'on' : '', t); b.setAttribute('aria-pressed', String(on));
+      const b = el('button', on ? 'on' : ''); b.setAttribute('aria-pressed', String(on)); b.title = 'Tema: ' + t;
+      b.innerHTML = IKON[k]; b.append(el('span', 'sr', t));
       b.onclick = () => { window.TEMA.pilih(k); menu(); }; tm.append(b);
     });
     const h = el('header', 'hero');
