@@ -40,11 +40,6 @@
     else { const n = Math.max(...ada('perkiraan').map((x) => x.h.kali)); pesan = 'Kira-kira ' + (n > 30 ? 'lebih dari 30' : n) + ' latihan lagi menuju target.'; }
     return { sub, total, kini, pesan };
   }
-  function cincin(r) {
-    const c = el('div', 'ring'); c.style.setProperty('--p', r.kini == null ? 0 : Math.min(100, Math.round((r.kini / r.total) * 100)));
-    const isi = el('div', 'ring-in'); isi.append(el('b', null, r.kini == null ? '–' : String(r.kini)), el('span', null, 'target ' + r.total));
-    c.append(isi); return c;
-  }
   // Ornamen lembar jawaban: lima baris bulatan A sampai E, satu dihitamkan per baris.
   function lembarJawaban() {
     const l = el('span', 'ljk'); l.setAttribute('aria-hidden', 'true');
@@ -73,14 +68,15 @@
   }
   // Skor 10 latihan terakhir per tes, dengan garis batas lulus.
   function grafikBox(runs) {
-    const box = el('section', 'card');
+    const box = el('section', 'blok');
     box.append(el('h2', null, 'Skor per latihan'));
+    const deret = el('div', 'deret'); box.append(deret);
     const urut = [...runs].sort((a, b) => a.t - b.t);
     SUBS.forEach((k) => {
       const v = urut.map((x) => ({ t: x.t, s: nilaiTes(x, k) })).filter((x) => x.s != null).slice(-10);
       if (!v.length) return;
       const g = el('div', 'grafik');
-      const judul = el('div', 'grafik-judul'); judul.append(el('b', null, NAMA[k]), el('span', null, 'garis putus: batas lulus ' + UJIAN[k].pass + ', skala 0 sampai ' + UJIAN[k].max));
+      const judul = el('div', 'grafik-judul'); judul.append(el('b', null, NAMA[k]), el('span', null, 'lulus ' + UJIAN[k].pass + ' dari ' + UJIAN[k].max));
       const bidang = el('div', 'grafik-bidang'); bidang.setAttribute('role', 'img'); bidang.setAttribute('aria-label', 'Skor ' + NAMA[k] + ', terlama ke terbaru: ' + v.map((x) => x.s).join(', '));
       for (let i = 0; i < 10; i++) {
         const slot = el('div', 'grafik-slot'); const x = v[i];
@@ -93,7 +89,7 @@
         bidang.append(slot);
       }
       const garis = el('div', 'grafik-lulus'); garis.style.bottom = (UJIAN[k].pass / UJIAN[k].max) * 100 + '%'; bidang.append(garis);
-      g.append(judul, bidang); box.append(g);
+      g.append(judul, bidang); deret.append(g);
     });
     return box.querySelector('.grafik') ? box : null;
   }
@@ -102,32 +98,41 @@
     inp.onchange = () => { simpan(inp.value); A.simpanTarget(); A.menu(); };
     return inp;
   }
+  // Bar selebar nilai maksimal; garis = batas lulus, segitiga = target.
+  function meter(nilai, lulus, target, maks) {
+    const bar = el('div', 'mbar'); const isi = el('div', 'mbar-f' + (nilai >= target ? ' ok' : '')); isi.style.width = ((nilai || 0) / maks) * 100 + '%';
+    const g = el('i', 'garis'); g.style.left = (lulus / maks) * 100 + '%';
+    const t = el('i', 'tuju'); t.style.left = (target / maks) * 100 + '%';
+    bar.append(isi, g, t); return bar;
+  }
   function targetBox(runs) {
     const r = ringkas(runs);
-    const box = el('section', 'card');
-    const atas = el('div', 'skor');
-    const kanan = el('div'); kanan.append(el('div', 'lab', 'Target total'), angka('Target total', r.total, MIN_TOTAL, MAX_TOTAL, (v) => { A.target = bagi(v); }), el('p', null, r.pesan));
-    atas.append(cincin(r), kanan);
-    box.append(atas, el('p', 'muted', 'Lingkaran: rata-rata 3 latihan terakhir. Target total ' + MIN_TOTAL + ' (batas lulus) sampai ' + MAX_TOTAL + ', otomatis dibagi ke tiap materi. Angka per materi boleh kamu ubah sendiri.'));
+    const box = el('section', 'blok');
+    const atas = el('div', 'total');
+    const kini = el('div'); const angkaKini = el('div', 'total-angka'); angkaKini.append(el('b', null, r.kini == null ? '–' : String(r.kini)), el('span', null, '/ ' + MAX_TOTAL));
+    kini.append(el('div', 'lab', 'Total sekarang'), angkaKini);
+    const tuju = el('label', 'total-target'); tuju.append(el('span', 'lab', 'Target total'), angka('Target total', r.total, MIN_TOTAL, MAX_TOTAL, (v) => { A.target = bagi(v); }));
+    atas.append(kini, tuju);
+    box.append(atas, meter(r.kini, MIN_TOTAL, r.total, MAX_TOTAL), el('p', 'total-pesan', r.pesan));
     r.sub.forEach(({ k, t, h }) => {
       const row = el('div', 'trg');
-      const lab = el('div'); lab.append(el('b', null, NAMA[k]), ' ' + (h.rata == null ? '–' : h.rata) + ' dari target ' + t);
-      // Bar selebar nilai maksimal; garis = batas lulus, segitiga = target.
-      const bar = el('div', 'mbar'); const isi = el('div', 'mbar-f' + (h.rata >= t ? ' ok' : '')); isi.style.width = ((h.rata || 0) / UJIAN[k].max) * 100 + '%';
-      const lulus = el('i', 'garis'); lulus.style.left = (UJIAN[k].pass / UJIAN[k].max) * 100 + '%';
-      const tuju = el('i', 'tuju'); tuju.style.left = (t / UJIAN[k].max) * 100 + '%';
-      bar.append(isi, lulus, tuju);
+      const nama = el('div', 'trg-nama'); nama.append(el('b', null, NAMA[k]), el('span', 'trg-angka', h.rata == null ? '–' : String(h.rata)));
       const pesan = h.status === 'kosong' ? 'Belum ada nilai.' : h.status === 'kurang' ? h.lagi + ' latihan lagi supaya bisa diperkirakan.' : h.status === 'tercapai' ? 'Tercapai.' : 'Kurang ' + (t - h.rata) + (h.status === 'datar' ? ', belum naik.' : ', kira-kira ' + (h.kali > 30 ? '30+' : h.kali) + ' latihan lagi.');
-      row.append(lab, angka('Target ' + NAMA[k], t, UJIAN[k].pass, UJIAN[k].max, (v) => { r.sub.forEach((x) => { A.target[x.k] = x.t; }); A.target[k] = jepit(k, v); }), bar, el('div', 'trg-p trg-soal', butuhSoal(k, t)), el('div', 'trg-p' + (h.status === 'tercapai' ? ' kl-ok' : ''), pesan));
+      const tengah = el('div', 'trg-tengah'); tengah.append(meter(h.rata, UJIAN[k].pass, t, UJIAN[k].max), el('div', 'trg-soal', butuhSoal(k, t)), el('div', h.status === 'tercapai' ? 'kl-ok' : 'trg-ket', pesan));
+      row.append(nama, tengah, angka('Target ' + NAMA[k], t, UJIAN[k].pass, UJIAN[k].max, (v) => { r.sub.forEach((x) => { A.target[x.k] = x.t; }); A.target[k] = jepit(k, v); }));
       box.append(row);
     });
-    box.append(el('p', 'muted', 'Garis = batas lulus (TWK 65, TIU 80, TKP 166), segitiga = target. Perkiraan kasar, bukan jaminan; mengulang paket yang sama membuat nilai naik karena hafal.'));
+    const cara = el('details', 'rinci');
+    cara.append(el('summary', null, 'Cara membaca angka ini'),
+      el('p', 'muted', 'Angka sekarang adalah rata-rata 3 latihan terakhir. Target total ' + MIN_TOTAL + ' (batas lulus) sampai ' + MAX_TOTAL + ', otomatis dibagi ke tiap materi dan boleh kamu ubah. Garis = batas lulus (TWK 65, TIU 80, TKP 166), segitiga = target.'),
+      el('p', 'muted', 'Perkiraan kasar, bukan jaminan; mengulang paket yang sama membuat nilai naik karena hafal.'));
+    box.append(cara);
     return box;
   }
   // Waktu baru dicatat sejak ada timer, jadi riwayat lama tidak punya.
   const waktuSub = (r) => (r.waktu && r.waktu.sub) || {};
   function waktuBox(runs) {
-    const box = el('section', 'card');
+    const box = el('section', 'blok');
     box.append(el('h2', null, 'Rata-rata waktu per soal'));
     const urut = [...runs].sort((a, b) => b.t - a.t);
     SUBS.forEach((k) => {
@@ -138,7 +143,7 @@
     return box;
   }
   function histBox(runs) {
-    const box = el('section', 'card');
+    const box = el('section', 'blok');
     box.append(el('h2', null, 'Riwayat tes (' + runs.length + ')'));
     if (!runs.length) { box.append(el('p', 'muted', 'Belum ada. Riwayat muncul di sini setelah kamu menekan "Lihat hasil" di akhir latihan.')); return box; }
     runs.slice(0, state.semuaRiwayat ? runs.length : 5).forEach((r) => {
@@ -146,13 +151,17 @@
       const lab = d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }) + ' · ' + (r.materi === 'lama' ? 'Materi lama' : r.materi === 'tambahan' ? 'Materi tambahan' : r.materi === 'salah' ? 'Soal salah' : 'Paket ' + r.paket + ' ' + ({ sim: 'Simulasi 110', all: 'Latihan pendek', tiu: 'TIU', twk: 'TWK', tkp: 'TKP' }[r.materi] || '')) + (r.mode === 'ujian' ? ' · Mode ujian' : '');
       const nilai = SUBS.map((k) => nilaiTes(r, k));
       const sc = Object.keys(r.by || {}).map((k) => { const v = nilaiTes(r, k); return NAMA[k] + ' ' + (v == null ? Math.round((r.by[k].s / r.by[k].m) * 100) + '%' : v); }).join(' · ');
-      const row = el('div', 'hrow', lab + ': ' + sc);
+      const row = el('div', 'hrow'), kiri = el('div');
+      kiri.append(el('div', 'hjudul', lab), el('div', null, sc));
+      row.append(kiri);
       if (nilai.every((v) => v != null)) {
         const lulus = SUBS.every((k, i) => nilai[i] >= UJIAN[k].pass);
-        row.append(el('div', lulus ? 'kl-ok' : 'kl-no', 'Total ' + nilai.reduce((a, b) => a + b, 0) + ' dari 550: ' + (lulus ? 'lulus passing grade' : 'belum lulus passing grade')));
+        const kanan = el('div', 'htotal ' + (lulus ? 'kl-ok' : 'kl-no'));
+        kanan.append(el('b', null, String(nilai.reduce((a, b) => a + b, 0))), el('span', null, lulus ? 'lulus' : 'belum lulus'));
+        row.append(kanan);
       }
       const w = SUBS.filter((k) => waktuSub(r)[k]).map((k) => NAMA[k] + ' ' + waktuSub(r)[k].rata);
-      if (w.length) row.append(el('div', 'hwaktu', 'Waktu ' + window.WAKTU.lama(r.waktu.total) + '. Rata-rata per soal: ' + w.join(', ') + ' detik'));
+      if (w.length) kiri.append(el('div', 'hwaktu', 'Waktu ' + window.WAKTU.lama(r.waktu.total) + '. Rata-rata per soal: ' + w.join(', ') + ' detik'));
       box.append(row);
     });
     if (runs.length > 5) {
@@ -168,8 +177,9 @@
       [['benar', true], ['salah', false]].forEach(([k, ok]) => (r[k] || []).forEach((id) => { const q = peta.get(id); if (q) jawaban.push({ sub: q.sub, bab: q.bab, benar: ok }); }));
     });
     if (!jawaban.length) return null;
-    const box = el('section', 'card');
+    const box = el('section', 'blok');
     box.append(el('h2', null, 'Kuat dan lemah'), el('p', 'muted', 'Dari semua jawabanmu. Untuk TKP, benar berarti dapat skor 5.'), babBox(jawaban, 5));
+    box.lastChild.className = 'deret';
     return box;
   }
 

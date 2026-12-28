@@ -1,25 +1,37 @@
 /* Target, grafik skor, riwayat, dan hasil latihan. */
-.skor { display: flex; gap: 16px; align-items: center; width: 100%; text-align: left; }
-.skor p { margin: 4px 0; font-size: 14px; }
-.skor input { font-size: 24px; font-weight: 700; background: var(--card); border: 1.5px solid var(--line); border-radius: 10px; padding: 4px 10px; width: 110px; margin-top: 4px; }
-.ring { flex: none; width: 112px; height: 112px; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(var(--brand) calc(var(--p) * 1%), var(--soft) 0); }
-.ring-in { width: 92px; height: 92px; border-radius: 50%; background: var(--card); display: grid; place-content: center; text-align: center; }
-.ring-in b { font-size: 28px; line-height: 1.1; }
-.ring-in span { font-size: 12px; color: var(--muted); }
-.trg { display: grid; grid-template-columns: 1fr 88px; gap: 6px 12px; align-items: center; margin-top: 14px; font-size: 14px; }
-.trg input { background: var(--card); border: 1.5px solid var(--line); border-radius: 10px; padding: 8px 10px; width: 100%; }
-.trg-p, .mbar { grid-column: 1 / -1; }
+/* Tab Nilai saya: tanpa kartu. Tiap bagian dipisah garis, seperti lembar hasil ujian. */
+.blok { padding: 24px 0; border-top: 1px solid var(--line); }
+.tabs + .blok { border-top: 0; }
+.blok h2 { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; font-size: 18px; letter-spacing: -.015em; }
+.blok h2::before { content: ''; flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--pensil); box-shadow: 0 0 0 2px var(--brand); }
+.total { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 14px; }
+.total .lab { display: block; margin: 0; }
+.total-angka { display: flex; align-items: baseline; gap: 8px; }
+.total-angka b { font-size: 76px; line-height: 1; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
+.total-angka span { color: var(--muted); font-size: 18px; font-weight: 650; }
+.total-target { text-align: right; }
+.total-target input { width: 108px; text-align: right; font-size: 24px; font-weight: 700; }
+.total-pesan { margin: 12px 0 8px; font-weight: 600; }
+.blok input { background: none; border: 0; border-bottom: 2px solid var(--brand); border-radius: 0; padding: 4px 0; }
+.trg { display: grid; grid-template-columns: 84px minmax(0, 1fr) 64px; gap: 14px; align-items: start; padding: 16px 0; border-top: 1px dashed var(--line); font-size: 14px; }
+.trg-nama b { display: block; font-size: 12px; letter-spacing: .05em; color: var(--muted); }
+.trg-angka { display: block; font-size: 34px; font-weight: 750; line-height: 1.1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.trg > input { width: 100%; text-align: right; font-size: 18px; font-weight: 700; }
+.trg-tengah { padding-top: 6px; }
+.trg-tengah .mbar { margin-bottom: 14px; }
 .trg-soal { font-weight: 650; }
-.mbar { position: relative; height: 10px; border-radius: 99px; background: var(--soft); margin-bottom: 6px; }
+.trg-ket { color: var(--muted); }
+.mbar { position: relative; height: 10px; border-radius: 99px; background: var(--soft); box-shadow: inset 0 0 0 1px var(--line); }
 .mbar-f { height: 100%; border-radius: 99px; background: var(--brand); }
 .mbar-f.ok { background: var(--good); }
 .mbar .garis { position: absolute; top: -3px; width: 2px; height: 16px; background: var(--ink); }
 .mbar .tuju { position: absolute; top: 11px; margin-left: -5px; border: 5px solid transparent; border-top: 0; border-bottom: 7px solid var(--ink); }
 
-.grafik { margin-top: 14px; }
+.deret { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px 28px; align-items: start; }
+.deret .kl { margin: 0; }
 .grafik-judul { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; }
 .grafik-judul span { color: var(--muted); }
-.grafik-bidang { position: relative; display: flex; align-items: flex-end; gap: 2px; height: 96px; margin-top: 18px; border-bottom: 1px solid var(--line); }
+.grafik-bidang { position: relative; display: flex; align-items: flex-end; gap: 2px; height: 110px; margin-top: 18px; border-bottom: 1px solid var(--line); }
 .grafik-slot { flex: 1; height: 100%; display: flex; align-items: flex-end; justify-content: center; }
 .grafik-batang { position: relative; width: 100%; max-width: 28px; border-radius: 4px 4px 0 0; background: var(--brand); }
 .grafik-batang b { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); font-size: 12px; }
@@ -33,7 +45,10 @@
 .ex-scale { font-size: 12.5px; margin-top: 2px; }
 .ex-scale.ok { color: var(--good); }
 .ex-scale.no { color: var(--bad); }
-.hrow { font-size: 13.5px; padding: 8px 0; border-top: 1px solid var(--line); }
+.hrow { display: flex; justify-content: space-between; align-items: center; gap: 16px; font-size: 13.5px; padding: 12px 0; border-top: 1px solid var(--line); }
+.hjudul { font-weight: 650; }
+.htotal { flex: none; text-align: right; font-size: 12px; }
+.htotal b { display: block; font-size: 24px; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .hwaktu { color: var(--muted); }
 .rev { border-top: 1px solid var(--line); padding: 10px 0; }
 .rev summary { cursor: pointer; font-size: 14.5px; }
@@ -44,3 +59,8 @@
 .tiap { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 .rv p { margin: 2px 0 0; }
 .rv svg { vertical-align: middle; }
+@media (max-width: 480px) {
+  .total-angka b { font-size: 60px; }
+  .trg { grid-template-columns: 64px minmax(0, 1fr) 46px; gap: 10px; }
+  .trg-angka { font-size: 28px; }
+}
