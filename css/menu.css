@@ -35,19 +35,20 @@
 /* Tanda merek: satu bulatan yang dihitamkan. */
 .hero h1::before { content: ''; display: inline-block; width: .62em; height: .62em; margin-right: .32em; border-radius: 50%; background: var(--pensil); box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--brand); }
 /* Satu kartu setelan dengan langkah bernomor seperti bulatan lembar jawaban. */
-.setelan { counter-reset: langkah; padding-top: 4px; padding-bottom: 4px; }
+.setelan { counter-reset: langkah; margin-top: 10px; padding: 0; border-top: 0; }
 .langkah { padding: 16px 0; counter-increment: langkah; }
 .langkah + .langkah { border-top: 1px dashed var(--line); }
 .langkah h2 { display: flex; align-items: center; gap: 10px; }
 .langkah h2::before { content: counter(langkah); display: grid; place-items: center; width: 26px; height: 26px; border: 2px solid var(--brand); border-radius: 50%; color: var(--brand-ink); font-size: 13px; }
 .lain h2 { margin-bottom: 2px; }
+@media (min-width: 900px) { .kolom > div > .card:first-child:not(.setelan) { margin-top: 10px; border-top: 0; } }
 .baris { display: block; position: relative; width: 100%; min-height: 56px; padding: 12px 28px 12px 0; text-align: left; background: none; border: 0; border-top: 1px solid var(--line); }
 .baris:first-of-type { border-top: 0; }
 .baris::after { content: '›'; position: absolute; right: 4px; top: 50%; transform: translateY(-50%); font-size: 22px; color: var(--brand-ink); }
 .baris:hover .chip-t { color: var(--brand-ink); }
-.sesi { border-color: var(--brand); }
+.sesi { margin-top: 14px; padding: 16px; border: 0; border-radius: var(--r); background: var(--brand-bg); }
 
-.kolom { display: grid; gap: 0 14px; align-items: start; }
+.kolom { display: grid; gap: 0 40px; align-items: start; }
 .kolom > div { min-width: 0; }
 @media (min-width: 900px) { .kolom { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); } }
 

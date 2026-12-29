@@ -58,7 +58,9 @@
       const left = el('div'); left.append(el('b', null, NAMA[k]), el('div', 'muted', (k === 'tkp' ? s.s + ' dari ' + s.m + ' poin' : s.s + ' dari ' + s.n + ' benar') + (s.skip ? ', ' + s.skip + ' dilewati' : '')));
       if (EX && !['lama', 'tambahan', 'salah'].includes(state.materi)) { const ok = est >= EX.pass; left.append(el('div', 'ex-scale ' + (ok ? 'ok' : 'no'), 'Setara skor ujian ± ' + est + ' dari ' + EX.max + ' (batas lulus ' + EX.pass + '): ' + (ok ? 'di atas batas' : 'masih di bawah batas'))); const t = jepit(k, A.target[k]); left.append(el('div', 'ex-scale ' + (est >= t ? 'ok' : 'no'), 'Target kamu ' + t + ': ' + selisih(est, t))); }
       const bar = el('div', 'bar'); const f = el('div', 'bar-f'); f.style.width = p + '%'; bar.append(f);
-      r.append(left, el('div', 'pct', p + '%'), bar);
+      const skala = EX && !['lama', 'tambahan', 'salah'].includes(state.materi);
+      const besar = el('div', 'pct', skala ? String(est) : p + '%'); besar.append(el('small', null, skala ? 'dari ' + EX.max : 'benar'));
+      r.append(besar, left, bar);
       sum.append(r);
     });
     sum.append(el('p', 'muted', 'Skor ujian di atas hanya perkiraan: persentase benar dikali nilai maksimal tiap tes (TWK 150, TIU 175, TKP 225). Soal di sini buatan sendiri, jadi hanya untuk gambaran.'));

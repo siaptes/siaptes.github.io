@@ -37,9 +37,11 @@
 .grafik-batang b { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); font-size: 12px; }
 .grafik-lulus { position: absolute; left: 0; right: 0; border-top: 1.5px dashed var(--muted); pointer-events: none; }
 
-.res { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; padding: 12px 0; }
-.res + .res { border-top: 1px solid var(--line); }
-.pct { font-size: 30px; font-weight: 700; letter-spacing: -.03em; }
+.res { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 8px 16px; align-items: start; padding: 16px 0; }
+.res + .res { border-top: 1px dashed var(--line); }
+.pct { font-size: 44px; font-weight: 750; line-height: 1; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.pct small { display: block; margin-top: 4px; font-size: 12px; font-weight: 600; letter-spacing: 0; color: var(--muted); }
+.res .muted { margin: 0; }
 .bar { grid-column: 1 / -1; height: 8px; background: var(--soft); border-radius: 6px; overflow: hidden; }
 .bar-f { height: 100%; background: var(--brand); }
 .ex-scale { font-size: 12.5px; margin-top: 2px; }

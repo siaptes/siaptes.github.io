@@ -2,7 +2,7 @@
 .nav { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 6px; }
 .count { color: var(--muted); white-space: nowrap; font-size: 13px; font-variant-numeric: tabular-nums; }
 .top { font-size: 13px; margin-bottom: 8px; }
-.tag { display: inline-block; padding: 3px 10px; border-radius: 99px; background: var(--brand-bg); color: var(--brand-ink); font-weight: 650; }
+.tag { color: var(--brand-ink); font-weight: 700; letter-spacing: .04em; }
 .waktu { position: sticky; top: 0; z-index: 2; display: flex; justify-content: space-between; gap: 10px; margin-bottom: 8px; padding: 8px 0; background: var(--bg); color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
 .waktu b { color: var(--ink); }
 .waktu .lewat { color: var(--bad); font-weight: 650; }
@@ -21,6 +21,7 @@
 .mchip.md { background: var(--mid-bg); border-color: var(--mid-line); color: var(--mid); }
 .mchip.sk { background: var(--soft); color: var(--muted); border-style: dashed; }
 
+#app[data-view=quiz] .card { margin-top: 10px; padding: 16px 0 8px; }
 .qtext { white-space: pre-line; margin: 0 0 16px; font-size: 18px; }
 .figwrap { margin: 0 0 14px; overflow-x: auto; }
 .figrow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -38,7 +39,7 @@
 .ltr { flex: none; width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid var(--line); background: var(--card); display: grid; place-items: center; font-weight: 700; font-size: 13px; }
 .otx { flex: 1; min-width: 0; }
 .otag { font-size: 12px; font-weight: 700; color: var(--muted); }
-.otag .s { font-weight: 650; margin-left: 4px; }
+.otag .s { display: inline-block; white-space: nowrap; font-weight: 650; margin-left: 4px; }
 .opt.right { border-color: var(--good); background: var(--good-bg); }
 .opt.wrong { border-color: var(--bad); background: var(--bad-bg); }
 .opt.mid { border-color: var(--mid); background: var(--mid-bg); }
@@ -59,12 +60,15 @@
 .s1 { background: var(--s1); }
 .why { margin-top: 4px; font-size: 12.5px; color: var(--muted); }
 
-.fb { display: none; margin-top: 14px; padding: 16px; border-radius: var(--r-lg); border: 1px solid var(--line); background: var(--card); }
+.fb { display: none; margin-top: 4px; padding: 16px 0; border-top: 1px solid var(--line); }
 .fb.show { display: block; }
-.fb.good { background: var(--good-bg); border-color: var(--good-line); }
-.fb.bad { background: var(--bad-bg); border-color: var(--bad-line); }
+/* Status ditandai bulatan lembar jawaban di judul, bukan kotak berwarna. */
+.fb > strong { display: flex; align-items: center; gap: 10px; font-size: 22px; letter-spacing: -.02em; }
+.fb > strong::before { content: ''; flex: none; width: 16px; height: 16px; border-radius: 50%; background: currentColor; }
+.fb.good > strong { color: var(--good); }
+.fb.bad > strong { color: var(--bad); }
 .ex { white-space: pre-line; margin: 6px 0 0; font-size: 15px; }
-.tip { margin-top: 12px; padding: 12px 14px; background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--brand); border-radius: var(--r); }
+.tip { margin-top: 16px; padding-top: 14px; border-top: 1px dashed var(--line); }
 .tip .lab { margin-top: 0; color: var(--brand-ink); }
 .tip .sub { margin-top: 10px; }
 .steps { list-style: none; padding: 0; margin: 6px 0 0; font-size: 14px; line-height: 1.5; }
