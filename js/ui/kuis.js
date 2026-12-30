@@ -62,6 +62,7 @@
       app.append(skip);
     }
     app.append(controls());
+    app.append(el('p', 'pintasan', 'Keyboard: A sampai E menjawab, panah kiri dan kanan pindah soal.'));
     A.timer.jalan();
     A.sesi.simpan();
     window.scrollTo(0, 0);
@@ -113,9 +114,16 @@
       if (i > 0 && state.qs[i - 1].sub !== q.sub) cls += ' gap';
       const b = el('button', cls, String(i + 1));
       b.title = NAMA[q.sub] + ' · ' + q.bab;
+      b.setAttribute('aria-label', 'Soal ' + (i + 1) + (a ? ', sudah dijawab' : ''));
+      if (i === state.i) b.setAttribute('aria-current', 'true'); else b.tabIndex = -1;
       b.onclick = () => { state.i = i; kuis(); };
       m.append(b);
     });
+    m.setAttribute('role', 'group'); m.setAttribute('aria-label', 'Daftar nomor soal');
+    m.onkeydown = (e) => {
+      const ke = e.key === 'ArrowLeft' ? e.target.previousElementSibling : e.key === 'ArrowRight' ? e.target.nextElementSibling : null;
+      if (ke) { e.preventDefault(); ke.focus(); }
+    };
     return m;
   }
 

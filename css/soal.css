@@ -86,3 +86,7 @@
   .mchip { flex: none; min-width: 40px; height: 40px; }
   .qtext { font-size: 16.5px; }
 }
+[tabindex="-1"]:focus { outline: none; }
+.mchip[tabindex="-1"]:focus-visible { outline: 3px solid var(--brand-ink); outline-offset: 2px; }
+.pintasan { color: var(--muted); font-size: 13px; text-align: center; margin: 8px 0 0; }
+@media (pointer: coarse) { .pintasan { display: none; } }

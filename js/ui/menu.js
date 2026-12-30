@@ -78,7 +78,7 @@
     for (let p = 1; p <= window.DRILL.JUMLAH_PAKET; p++) {
       const b = el('button', 'chip' + (state.paket === p ? ' on' : ''));
       const nama = el('span', 'chip-t'); nama.append(el('span', 'chip-awal', 'Paket '), String(p));
-      b.setAttribute('aria-label', 'Paket ' + p);
+      b.setAttribute('aria-label', 'Paket ' + p); b.setAttribute('aria-pressed', String(state.paket === p));
       b.append(nama);
       b.onclick = () => { state.paket = p; menu(); };
       row.append(b);
@@ -91,7 +91,7 @@
     const mr = el('div', 'chips materi');
     [['sim', 'Simulasi', '110 soal'], ['tiu', 'TIU', '35 soal'], ['twk', 'TWK', '30 soal'], ['tkp', 'TKP', '45 soal']].forEach(([k, t, s]) => {
       const b = el('button', 'chip' + (state.materi === k ? ' on' : ''));
-      b.append(el('span', 'chip-t', t), el('span', 'chip-s', s));
+      b.append(el('span', 'chip-t', t), el('span', 'chip-s', s)); b.setAttribute('aria-pressed', String(state.materi === k));
       b.onclick = () => { state.materi = k; menu(); };
       mr.append(b);
     });
