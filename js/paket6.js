@@ -225,8 +225,14 @@
   const putar = (a, n) => (((a + n) % 8) + 8) % 8;
   const titikDi = (a, r) => { const x = (a * Math.PI) / 4; return [(30 + r * Math.sin(x)).toFixed(1), (30 - r * Math.cos(x)).toFixed(1)]; };
 
+  const BENDA = {
+    silang: () => `<path d="M-5 -5L5 5M5 -5L-5 5" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"/>`,
+    lingkaran: () => `<circle r="5.5" fill="#fff" stroke="${INK}" stroke-width="2"/>`,
+    segitiga: (r) => `<path d="M0 -6.5L5.5 5H-5.5Z" transform="rotate(${r * 45})" fill="${INK}"/>`,
+  };
   // s = { b: bentuk, isi, d: bentuk dalam, p: arah panah, t: arah titik hitam, o: arah titik putih, g: jumlah garis kecil, l: [garis],
-  //       c: petak hitam pada kisi 3 × 3 (0 sampai 8), k: empat bentuk kecil dari atas searah jarum jam }
+  //       c: petak hitam pada kisi 3 × 3 (0 sampai 8), k: empat bentuk kecil dari atas searah jarum jam,
+  //       m: benda di petak kisi 3 × 3 { silang, lingkaran, segitiga }, r: arah segitiga itu, h: garis di dalam segi enam ('AC') }
   function teks(s) {
     const x = [];
     if (s.b) x.push(s.b + (s.isi ? ' berisi' : ' kosong'));
@@ -238,6 +244,8 @@
     if (s.l) x.push('garis ' + s.l.join(', '));
     if (s.c) x.push('petak hitam ' + s.c.join(' '));
     if (s.k) x.push('keliling ' + s.k.join(', '));
+    if (s.m) Object.keys(s.m).forEach((n) => x.push(n + ' di petak ' + (s.m[n] + 1) + (n === 'segitiga' ? ' menghadap ' + ARAH[s.r] : '')));
+    if (s.h) x.push('segi enam dengan garis ' + s.h.join(' dan '));
     return x.join(', ');
   }
   function bentuk(nama, r, cy, isi) {
@@ -257,6 +265,12 @@
     if (s.l) h += `<path d="${s.l.map((x) => GARIS[x]).join('')}" fill="none" stroke="${INK}" stroke-width="2.6" stroke-linecap="round"/>`;
     if (s.c) for (let i = 0; i < 9; i++) h += `<rect x="${9 + (i % 3) * 14}" y="${9 + Math.floor(i / 3) * 14}" width="14" height="14" fill="${s.c.includes(i) ? INK : '#fff'}" stroke="${INK}" stroke-width="1.4"/>`;
     if (s.k) s.k.forEach((nama, i) => { const [x, y] = titikDi(i * 2, 18); h += `<g transform="translate(${x - 30} ${y - 30})">${bentuk(nama.replace(' hitam', ''), 7.5, 30, nama.endsWith(' hitam'))}</g>`; });
+    if (s.m) Object.keys(s.m).forEach((n) => { h += `<g transform="translate(${12 + (s.m[n] % 3) * 18} ${12 + Math.floor(s.m[n] / 3) * 18})">${BENDA[n](s.r)}</g>`; });
+    if (s.h) {
+      const P = [0, 1, 2, 3, 4, 5].map((i) => [30 + 18 * Math.sin((i * Math.PI) / 3), 30 - 18 * Math.cos((i * Math.PI) / 3)].map((x) => x.toFixed(1)));
+      h += `<path d="M${P.map((x) => x.join(' ')).join('L')}Z${s.h.map((g) => [...g].map((x, i) => 'ML'[i] + P['ABCDEF'.indexOf(x)].join(' ')).join('')).join('')}" fill="none" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/>`;
+      P.forEach((_, i) => { h += `<text x="${(30 + 24.5 * Math.sin((i * Math.PI) / 3)).toFixed(1)}" y="${(33 - 24.5 * Math.cos((i * Math.PI) / 3)).toFixed(1)}" text-anchor="middle" font-size="8" font-weight="700" fill="${INK}" font-family="system-ui,sans-serif">${'ABCDEF'[i]}</text>`; });
+    }
     return h + '</svg>';
   }
   const tanya = (u) => `<svg viewBox="0 0 60 60" width="${u || 64}" height="${u || 64}" role="img" aria-label="tanda tanya"><rect x=".75" y=".75" width="58.5" height="58.5" rx="4" fill="#fbfaf7" stroke="#8a1c1c" stroke-dasharray="4 3"/><text x="30" y="40" text-anchor="middle" font-size="28" font-weight="700" fill="#8a1c1c" font-family="system-ui,sans-serif">?</text></svg>`;
@@ -335,6 +349,6 @@
   // Latihan pendek (21 soal): 3 verbal, 13 numerik, 5 figural, seperti paket lain.
   const PENDEK = [0, 2, 6, 8, 9, 10, 11, 14, 15, 16, 17, 18, 20, 22, 23, 24, 26, 28, 30, 32, 33];
   root.TIU_KHUSUS = { 6: { semua, pendek: PENDEK } };
-  // Dipakai juga oleh js/paket7.js.
-  root.ALAT_TIU = { bx, rantai, PK, LAMA, pasangan, bagi, kali, persen, cukup, putar, gambar, tanya, baris, kisi, cincin, pisah, panah, soalGambar, serial, deret5, analogi, beda };
+  // Dipakai juga oleh js/paket7.js dan js/paket8.js.
+  root.ALAT_TIU = { bx, rantai, PK, LAMA, pasangan, bagi, kali, persen, cukup, GARIS, putar, gambar, tanya, baris, kisi, cincin, pisah, panah, soalGambar, serial, deret5, analogi, beda };
 })(window);

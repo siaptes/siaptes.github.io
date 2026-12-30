@@ -10,14 +10,15 @@
     twk: 'Tes Wawasan Kebangsaan. Bela negara, integritas, empat konsensus kebangsaan (Pancasila, UUD 1945, NKRI, Bhinneka Tunggal Ika), Bahasa Indonesia.',
     tkp: 'Tes Karakteristik Pribadi. Tiap opsi punya skor 1 sampai 5; pilih yang menuntaskan masalah.',
     sim: 'Seperti ujian asli: 110 soal (TIU 35, TWK 30, TKP 45). Semua soal berasal dari paket yang kamu pilih.',
-    tambahan: 'Tipe soal tambahan di luar 7 paket. Isinya sama untuk semua paket.',
+    tambahan: 'Tipe soal tambahan di luar 8 paket. Isinya sama untuk semua paket.',
     lama: 'Materi yang dihapus dari kisi-kisi 2026 (analogi verbal, figural ketidaksamaan, dan data cukup), tetap ada untuk belajar. Isinya sama untuk semua paket, jadi pilihan paket diabaikan.',
   };
 
-  // Paket 6 dan 7 mengikuti pola tryout, jadi isinya sedikit berbeda dari paket lain.
+  // Paket 6 sampai 8 mengikuti pola tryout, jadi isinya sedikit berbeda dari paket lain.
   const INFO_TO = {
     6: 'Paket 6 mengikuti pola tryout terbaru. 6 dari 35 soal TIU (analogi verbal, data cukup, ketidaksamaan) tidak ada di kisi-kisi 2026, tetapi masih muncul di tryout.',
     7: 'Paket 7 lebih berat di data cukup, tabel angka, dan figural. 11 dari 35 soal TIU (analogi verbal, data cukup, ketidaksamaan) tidak ada di kisi-kisi 2026, tetapi masih muncul di tryout.',
+    8: 'Paket 8 lebih berat di soal TWK bercerita, sosial budaya, adaptasi TIK, dan profesionalisme. 10 dari 35 soal TIU (analogi verbal, data cukup, ketidaksamaan) tidak ada di kisi-kisi 2026, tetapi masih muncul di tryout.',
   };
 
   // Batas waktu paket dan anjuran detik per soal untuk materi yang dipilih.

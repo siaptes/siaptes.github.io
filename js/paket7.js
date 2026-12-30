@@ -10,6 +10,8 @@
     return `<svg viewBox="0 0 ${n * L + 2} ${isi.length * T + 2}" width="${n * L + 2}" height="${isi.length * T + 2}" role="img" aria-label="tabel: ${isi.map((b) => b.join(' | ')).join(' / ')}">${sel.join('')}</svg>`;
   }
 
+  root.ALAT_TIU.tabel = tabel; // dipakai juga oleh js/paket8.js
+
   // ---------- Verbal ----------
   const verbal = [
     {
