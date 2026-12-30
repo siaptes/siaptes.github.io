@@ -24,6 +24,7 @@
     if (!j) return;
     // Tombol masih ada: paling-paling teksnya berubah ("Tekan lagi ..."), bacakan teks barunya.
     if (j.x.isConnected) { if (j.x.dataset.yakin) ucap(j.x.textContent); return; }
+    if (app.contains(document.activeElement)) return; // penangan tombolnya sudah mengatur fokus sendiri
     const quiz = app.dataset.view === 'quiz', pindah = j.layar !== app.dataset.view || (quiz && j.soal !== A.state.i);
     const hasil = quiz && app.querySelector('.fb.show > strong');
     if (j.opsi && hasil) { // Baru menjawab: bacakan benar atau salah, lalu siap lanjut dengan Enter.

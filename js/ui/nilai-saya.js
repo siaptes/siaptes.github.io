@@ -52,7 +52,7 @@
   // Panel utama di menu: skor TWK, TIU, TKP, total (rata-rata 3 latihan terakhir), atau ajakan kalau belum ada.
   function skorCard(runs) {
     const r = ringkas(runs), ada = r.sub.some((x) => x.h.rata != null);
-    const b = el('button', 'angka'); b.onclick = () => { state.tab = 'nilai'; A.menu(); };
+    const b = el('button', 'angka'); b.onclick = () => { state.tab = 'nilai'; A.menu(); A.app.querySelector('.tab.on').focus({ preventScroll: true }); };
     const isi = el('span', 'angka-isi');
     const baris = el('span', 'angka-baris');
     const kotak = (nama, nilai, ket) => { const k = el('span', 'angka-kotak'); k.append(el('span', 'nama', nama), el('b', null, nilai == null ? '–' : String(nilai)), el('span', null, ket)); return k; };
