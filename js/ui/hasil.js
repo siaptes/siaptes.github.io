@@ -43,6 +43,7 @@
     // Mode ujian: soal kosong dihitung dilewati, supaya pembahasannya terbuka saat ditinjau.
     if (A.sedangUjian()) state.qs.forEach((q, i) => { if (!state.ans[i]) state.ans[i] = { pick: -1 }; });
     app.dataset.view = 'result';
+    document.title = 'Hasil · Siap Tes';
     app.replaceChildren();
     const hd = el('header', 'hero'); hd.append(el('h1', null, state.materi === 'lama' ? 'Hasil Materi Lama' : state.materi === 'tambahan' ? 'Hasil Materi Tambahan' : state.materi === 'salah' ? 'Hasil Ulang Soal Salah' : state.materi === 'sim' ? 'Hasil Simulasi Paket ' + state.paket : 'Hasil Paket ' + state.paket)); app.append(hd);
     const by = {}; const bad = [];

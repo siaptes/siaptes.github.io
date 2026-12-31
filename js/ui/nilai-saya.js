@@ -94,7 +94,7 @@
     return box.querySelector('.grafik') ? box : null;
   }
   function angka(label, nilai, min, max, simpan) {
-    const inp = el('input'); inp.type = 'number'; inp.value = nilai; inp.min = min; inp.max = max; inp.setAttribute('aria-label', label);
+    const inp = el('input'); inp.type = 'number'; inp.inputMode = 'numeric'; inp.autocomplete = 'off'; inp.value = nilai; inp.min = min; inp.max = max; inp.setAttribute('aria-label', label);
     inp.onchange = () => { simpan(inp.value); A.simpanTarget(); A.menu(); };
     return inp;
   }

@@ -1,8 +1,8 @@
 /* Target, grafik skor, riwayat, dan hasil latihan. */
 /* Tab Nilai saya: tanpa kartu. Tiap bagian dipisah garis, seperti lembar hasil ujian. */
-.blok { padding: 24px 0; border-top: 1px solid var(--line); }
+.blok { padding: 18px 0; border-top: 1px solid var(--line); }
 .tabs + .blok { border-top: 0; }
-.blok h2 { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; font-size: 18px; letter-spacing: -.015em; }
+.blok h2 { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; font-size: 18px; letter-spacing: -.015em; }
 .blok h2::before { content: ''; flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--pensil); box-shadow: 0 0 0 2px var(--brand); }
 .total { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 14px; }
 .total .lab { display: block; margin: 0; }
@@ -13,7 +13,7 @@
 .total-target input { width: 108px; text-align: right; font-size: 24px; font-weight: 700; }
 .total-pesan { margin: 12px 0 8px; font-weight: 600; }
 .blok input { background: none; border: 0; border-bottom: 2px solid var(--brand); border-radius: 0; padding: 4px 0; }
-.trg { display: grid; grid-template-columns: 84px minmax(0, 1fr) 64px; gap: 14px; align-items: start; padding: 16px 0; border-top: 1px dashed var(--line); font-size: 14px; }
+.trg { display: grid; grid-template-columns: 84px minmax(0, 1fr) 64px; gap: 14px; align-items: start; padding: 12px 0; border-top: 1px dashed var(--line); font-size: 14px; }
 .trg-nama b { display: block; font-size: 12px; letter-spacing: .05em; color: var(--muted); }
 .trg-angka { display: block; font-size: 34px; font-weight: 750; line-height: 1.1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
 .trg > input { width: 100%; text-align: right; font-size: 18px; font-weight: 700; }
@@ -41,12 +41,12 @@
 #app[data-view=result] .hero h1 { font-size: 20px; }
 .nilai-akhir { border-top: 0; }
 .angka-akhir { display: flex; align-items: baseline; gap: 12px; color: var(--muted); font-size: 18px; font-weight: 650; }
-.angka-akhir b { font-size: 104px; line-height: .95; letter-spacing: -.06em; color: var(--ink); font-variant-numeric: tabular-nums; }
-.putusan { display: block; margin: 12px 0 14px; font-size: 28px; font-weight: 800; line-height: 1.2; letter-spacing: -.03em; text-wrap: balance; }
+.angka-akhir b { font-size: 88px; line-height: .95; letter-spacing: -.06em; color: var(--ink); font-variant-numeric: tabular-nums; }
+.putusan { display: block; margin: 8px 0 12px; font-size: 26px; font-weight: 800; line-height: 1.2; letter-spacing: -.03em; text-wrap: balance; }
 .putusan span { color: var(--ink); }
 .putusan.good { color: var(--good); }
 .putusan.bad { color: var(--bad); }
-.res { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 20px; align-items: center; padding: 14px 0; border-top: 1px dashed var(--line); }
+.res { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 20px; align-items: center; padding: 10px 0; border-top: 1px dashed var(--line); }
 .res.satu { display: block; }
 .res-nilai span { display: block; font-size: 14px; font-weight: 700; color: var(--muted); }
 .res-nilai b { font-size: 40px; line-height: 1.05; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
@@ -82,7 +82,7 @@
 .rinci summary { cursor: pointer; font-size: 14.5px; font-weight: 600; }
 .tiap { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 @media (max-width: 480px) {
-  .angka-akhir b { font-size: 84px; }
+  .angka-akhir b { font-size: 76px; }
   .putusan { font-size: 25px; }
   .waktu-baris { grid-template-columns: 44px 1fr; gap: 0 12px; }
   .waktu-ket { grid-column: 2; text-align: left; font-size: 13px; }

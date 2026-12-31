@@ -31,6 +31,7 @@
     A.arah.masuk();
     A.timer.berhenti();
     app.dataset.view = 'quiz';
+    document.title = 'Soal ' + (state.i + 1) + ' dari ' + state.qs.length + ' · Siap Tes';
     const ujian = A.sedangUjian();
     const q = state.qs[state.i];
     const done = state.ans[state.i];
