@@ -107,14 +107,28 @@
     return kaki;
   }
 
-  // Di Mode ujian hasil tidak bisa dibatalkan, jadi ditanyakan dulu.
+  // Di Mode ujian hasil tidak bisa dibatalkan, jadi ditanyakan dulu. Mode belajar hanya ditanya kalau masih ada soal kosong.
   function selesai() {
-    if (!A.sedangUjian()) return A.hasil();
     const kosong = state.qs.filter((q, i) => !state.ans[i]).length;
+    if (!A.sedangUjian()) {
+      if (state.saved || !kosong) return A.hasil();
+      return A.tanya({
+        judul: 'Lihat hasil sekarang?', isi: kosong + ' soal belum dijawab, jadi nilainya tidak masuk Nilai saya. Setelah ini latihannya tidak bisa dilanjutkan.',
+        batal: 'Kembali ke soal', ya: 'Lihat hasil', aksi: () => A.hasil(),
+      });
+    }
     A.tanya({
       judul: 'Selesaikan ujian?', isi: (kosong ? kosong + ' soal belum dijawab. ' : 'Semua soal sudah dijawab. ') + 'Setelah ini jawaban tidak bisa diubah.',
       batal: 'Kembali ke soal', ya: 'Selesai', aksi: () => A.hasil(),
     });
+  }
+
+  // Nama tombol nomor memuat teks yang terlihat, misalnya "1 A", supaya bisa dipanggil lewat kontrol suara (WCAG 2.5.3).
+  function namaNomor(i) {
+    const q = state.qs[i], a = state.ans[i];
+    if (!a) return 'Soal ' + (i + 1);
+    const status = A.sedangUjian() ? 'dijawab' : a.pick < 0 ? 'dilewati' : q.sub === 'tkp' ? 'skor ' + score(q, a) : score(q, a) ? 'benar' : 'salah';
+    return 'Soal ' + (i + 1) + ' ' + (a.pick < 0 ? '–' : A.LETTERS[a.pick]) + ', ' + status;
   }
 
   // Deretan nomor soal: klik untuk loncat ke soal mana pun (tanpa mengunci jawaban).
@@ -126,10 +140,9 @@
       if (i === state.i) cls += ' cur';
       if (a && A.sedangUjian()) cls += ' isi'; else if (a) cls += a.pick < 0 ? ' sk' : score(q, a) === maks(q) ? ' ok' : q.sub === 'tkp' ? ' md' : ' no';
       if (i > 0 && state.qs[i - 1].sub !== q.sub) cls += ' gap';
-      const b = el('button', cls); b.append(el('span', null, String(i + 1)), el('i', null, a ? (a.pick < 0 ? '–' : A.LETTERS[a.pick]) : ''));
+      const b = el('button', cls); b.append(el('span', null, String(i + 1)), ' ', el('i', null, a ? (a.pick < 0 ? '–' : A.LETTERS[a.pick]) : ''));
       b.title = NAMA[q.sub] + ' · ' + A.judul(q.bab);
-      const nilai = !a ? '' : A.sedangUjian() ? ', dijawab ' + A.LETTERS[a.pick] : a.pick < 0 ? ', dilewati' : q.sub === 'tkp' ? ', skor ' + score(q, a) : score(q, a) ? ', benar' : ', salah';
-      b.setAttribute('aria-label', 'Soal ' + (i + 1) + nilai);
+      b.setAttribute('aria-label', namaNomor(i));
       if (i === state.i) b.setAttribute('aria-current', 'true'); else b.tabIndex = -1;
       b.onclick = () => { state.i = i; kuis(); };
       m.append(b);
@@ -147,7 +160,7 @@
     state.ans[state.i] = { pick: i };
     document.querySelectorAll('.opt').forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
     const c = document.querySelector('.mchip.cur'); c.classList.add('isi'); c.querySelector('i').textContent = A.LETTERS[i];
-    c.setAttribute('aria-label', 'Soal ' + (state.i + 1) + ', dijawab ' + A.LETTERS[i]);
+    c.setAttribute('aria-label', namaNomor(state.i));
     A.sesi.simpan();
   }
 

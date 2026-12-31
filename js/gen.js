@@ -417,7 +417,10 @@
   function cukupLama(paket) {
     const r = mulberry32(5000 + paket * 91);
     const t = shuffle(r, [0, 1, 2, 3, 4]);
-    return [0, 1, 2].map((i) => tip(gCukup(r, t[i]), TIP.cukup[t[i]])).filter(Boolean);
+    const L = [0, 1, 2].map((i) => tip(gCukup(r, t[i]), TIP.cukup[t[i]])).filter(Boolean);
+    // Angka acaknya kebetulan sama dengan soal pertama Paket 1. Diganti dengan acakan sendiri, jadi soal lain tidak bergeser.
+    if (paket === 5) L[0] = tip(gCukup(mulberry32(5908), t[0]), TIP.cukup[t[0]]);
+    return L;
   }
 
   root.GEN = { numerikPaket, cukupLama, untungTambahan, bandingTambahan, mulberry32, shuffle };

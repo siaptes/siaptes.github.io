@@ -9,7 +9,7 @@
     tiu: 'Tes Intelegensi Umum. Fokus numerik (berhitung, deret angka, perbandingan kuantitatif, soal cerita), plus penalaran induktif dan 6 soal figural (serial, analogi, matriks).',
     twk: 'Tes Wawasan Kebangsaan. Bela negara, integritas, empat konsensus kebangsaan (Pancasila, UUD 1945, NKRI, Bhinneka Tunggal Ika), Bahasa Indonesia.',
     tkp: 'Tes Karakteristik Pribadi. Tiap opsi punya skor 1 sampai 5; pilih yang menuntaskan masalah.',
-    sim: 'Susunannya seperti ujian asli. Semua soal berasal dari paket yang kamu pilih.',
+    sim: 'Jumlah soal dan waktunya seperti ujian asli. Semua soal berasal dari paket yang kamu pilih.',
     tambahan: 'Tipe soal tambahan di luar 10 paket. Isinya sama untuk semua paket.',
     lama: 'Materi yang dihapus dari kisi-kisi 2026 (analogi verbal, figural ketidaksamaan, dan data cukup), tetap ada untuk belajar. Isinya sama untuk semua paket, jadi pilihan paket diabaikan.',
   };
@@ -58,7 +58,7 @@
     const bilah = el('div', 'bilah'); bilah.append(h, tm);
     app.append(bilah);
 
-    const runs = window.RIWAYAT.daftar().filter((r) => !r.parsial);
+    const runs = window.RIWAYAT.daftar().filter(window.NILAI.tuntas);
     const tabs = el('div', 'tabs');
     [['latihan', 'Latihan'], ['nilai', 'Nilai saya']].forEach(([k, t]) => {
       const b = el('button', 'tab' + (state.tab === k ? ' on' : ''), t); b.setAttribute('aria-pressed', String(state.tab === k));

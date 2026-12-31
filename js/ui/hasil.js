@@ -7,10 +7,10 @@
   const { UJIAN, MAX_TOTAL, selisih } = window.NILAI;
 
   const detikTotal = () => state.pakai.reduce((x, y) => x + (y || 0), 0) / 1000;
-  function simpan(by, bad) {
+  function simpan(by, bad, parsial) {
     const waktu = { total: Math.round(detikTotal()), sub: Object.fromEntries(window.WAKTU.rataRata(state.qs, state.ans, state.pakai).map(({ sub, n, rata, saran }) => [sub, { n, rata, saran }])) };
     const weak = {}; bad.forEach(({ q }) => { weak[q.bab] = (weak[q.bab] || 0) + 1; });
-    const rec = { ...A.hasilPerSoal(), t: Date.now(), paket: state.paket, materi: state.materi, by: Object.fromEntries(Object.keys(by).map((k) => [k, { s: by[k].s, m: by[k].m, n: by[k].n }])), weak, waktu, ...(state.ujian && { mode: 'ujian' }) };
+    const rec = { ...A.hasilPerSoal(), t: Date.now(), paket: state.paket, materi: state.materi, by: Object.fromEntries(Object.keys(by).map((k) => [k, { s: by[k].s, m: by[k].m, n: by[k].n }])), weak, waktu, ...(state.ujian && { mode: 'ujian' }), ...(parsial && { parsial: true }) };
     window.RIWAYAT.tambah(rec);
   }
 
@@ -46,21 +46,26 @@
     document.title = 'Hasil · Siap Tes';
     app.replaceChildren();
     const hd = el('header', 'hero'); hd.append(el('h1', null, state.materi === 'lama' ? 'Hasil Materi Lama' : state.materi === 'tambahan' ? 'Hasil Materi Tambahan' : state.materi === 'salah' ? 'Hasil Ulang Soal Salah' : state.materi === 'sim' ? 'Hasil Simulasi Paket ' + state.paket : 'Hasil Paket ' + state.paket)); app.append(hd);
-    const by = {}; const bad = [];
+    // Mode belajar yang berhenti di tengah: soal kosong tidak dihitung salah dan tidak ada putusan lulus.
+    const by = {}, bad = [], dijawab = state.ans.filter(Boolean).length, parsial = dijawab < state.qs.length;
     state.qs.forEach((q, i) => {
       const a = state.ans[i], sc = score(q, a), mx = maks(q);
-      const s = by[q.sub] = by[q.sub] || { s: 0, m: 0, n: 0, skip: 0 };
-      s.s += sc; s.m += mx; s.n++; if (!a || a.pick < 0) s.skip++;
-      if (sc < mx) bad.push({ q, a, i });
+      const s = by[q.sub] = by[q.sub] || { s: 0, m: 0, n: 0, skip: 0, kosong: 0 };
+      s.s += sc; s.m += mx; s.n++; if (!a) s.kosong++; else if (a.pick < 0) s.skip++;
+      if (a && sc < mx) bad.push({ q, a, i });
     });
-    const skala = !['lama', 'tambahan', 'salah'].includes(state.materi), tes = Object.keys(by);
+    const skala = !parsial && !['lama', 'tambahan', 'salah'].includes(state.materi), tes = Object.keys(by);
     const nilai = (k) => Math.round((by[k].s / by[k].m) * (skala ? UJIAN[k].max : 100));
     const sum = el('section', 'card nilai-akhir');
     // Putusan: satu kalimat dan satu angka besar. Rinciannya per tes di bawah.
     const kurang = tes.filter((k) => skala && nilai(k) < UJIAN[k].pass), satu = tes.length === 1;
     const angka = satu ? nilai(tes[0]) : skala ? tes.reduce((x, k) => x + nilai(k), 0) : Math.round((state.qs.length - bad.length) / state.qs.length * 100);
-    const besar = el('div', 'angka-akhir'); besar.append(el('b', null, angka + (skala ? '' : '%')), el('span', null, skala ? 'dari ' + (satu ? UJIAN[tes[0]].max : MAX_TOTAL) : satu && tes[0] === 'tkp' ? 'dari poin penuh' : 'benar'));
+    const besar = el('div', 'angka-akhir'); besar.append(el('b', null, parsial ? dijawab : angka + (skala ? '' : '%')), el('span', null, parsial ? 'dari ' + state.qs.length + ' soal dijawab' : skala ? 'dari ' + (satu ? UJIAN[tes[0]].max : MAX_TOTAL) : satu && tes[0] === 'tkp' ? 'dari poin penuh' : 'benar'));
     sum.append(besar);
+    if (parsial) {
+      const p = el('strong', 'putusan', 'Belum tuntas');
+      p.append(el('span', null, ', nilainya tidak masuk Nilai saya')); sum.append(p);
+    }
     if (skala) {
       const p = el('strong', 'putusan ' + (kurang.length ? 'bad' : 'good'), kurang.length ? 'Belum lulus' : 'Lulus');
       p.append(el('span', null, ', ' + (satu ? selisih(nilai(tes[0]), UJIAN[tes[0]].pass) : kurang.length ? kurang.map((k) => NAMA[k]).join(' dan ') + ' di bawah batas' : 'semua tes di atas batas')));
@@ -68,9 +73,9 @@
     }
     tes.forEach((k) => {
       const s = by[k], r = el('div', 'res' + (satu ? ' satu' : '')), isi = el('div');
-      if (!satu) { const n = el('div', 'res-nilai'); n.append(el('span', null, NAMA[k]), el('b', null, nilai(k) + (skala ? '' : '%'))); r.append(n); }
+      if (!satu) { const n = el('div', 'res-nilai'); n.append(el('span', null, NAMA[k]), el('b', null, parsial ? (s.n - s.kosong) + '/' + s.n : nilai(k) + (skala ? '' : '%'))); r.append(n); }
       if (skala) isi.append(A.nilai.penggaris(k, nilai(k)));
-      isi.append(el('div', 'muted', (k === 'tkp' ? s.s + ' dari ' + s.m + ' poin' : s.s + ' dari ' + s.n + ' benar') + (s.skip ? ', ' + s.skip + ' dilewati' : '')));
+      isi.append(el('div', 'muted', s.kosong === s.n ? 'Belum ada yang dijawab' : (k === 'tkp' ? s.s + ' dari ' + (s.m - 5 * s.kosong) + ' poin' : s.s + ' dari ' + (s.n - s.kosong) + ' benar') + (s.skip ? ', ' + s.skip + ' dilewati' : '') + (s.kosong ? ', ' + s.kosong + ' belum dijawab' : '')));
       r.append(isi); sum.append(r);
     });
     if (skala) sum.append(el('p', 'muted', 'Ini perkiraan: persentase benar dikali nilai maksimal tiap tes. Soalnya buatan sendiri, jadi hanya untuk gambaran.'));
@@ -78,15 +83,16 @@
     const lembar = el('section', 'card lembar');
     lembar.append(el('h2', null, 'Lembar jawabanmu'), el('p', 'muted', 'Bulat = benar, kotak = belum tepat, garis putus = dilewati. Tekan nomor untuk membuka soalnya.'), A.numberMap());
     app.append(sum, lembar);
-    if (!state.saved) { state.saved = true; simpan(by, bad); A.sesi.hapus(); }
+    if (!state.saved) { state.saved = true; simpan(by, bad, parsial); A.sesi.hapus(); }
 
     const kl = el('section', 'card');
-    kl.append(el('h2', null, 'Kuat dan lemah di latihan ini'), A.nilai.babBox(state.qs.map((q, i) => ({ sub: q.sub, bab: q.bab, benar: score(q, state.ans[i]) === maks(q) })), 2));
+    kl.append(el('h2', null, 'Kuat dan lemah di latihan ini'), A.nilai.babBox(state.qs.map((q, i) => ({ sub: q.sub, bab: q.bab, benar: score(q, state.ans[i]) === maks(q) })).filter((x, i) => state.ans[i]), 2));
     kl.lastChild.className = 'deret';
-    app.append(kl, waktuBox());
+    if (dijawab) app.append(kl);
+    app.append(waktuBox());
 
     const rv = el('section', 'card');
-    rv.append(el('h2', null, bad.length ? 'Yang perlu diulang (' + bad.length + ')' : 'Semua benar'));
+    rv.append(el('h2', null, bad.length ? 'Yang perlu diulang (' + bad.length + ')' : !dijawab ? 'Belum ada jawaban' : parsial ? 'Yang dijawab benar semua' : 'Semua benar'));
     const ulasan = ({ q, a, i }) => {
       const d = el('details', 'rev');
       const keyIdx = q.opts.findIndex((o) => (q.sub === 'tkp' ? o.score === 5 : o.ok)), pick = a ? a.pick : -1;

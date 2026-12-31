@@ -8,6 +8,9 @@
     if (!x || !x.m || x.n < 15 || ['lama', 'tambahan', 'salah'].includes(r.materi)) return null;
     return Math.round((x.s / x.m) * UJIAN[sub].max);
   };
+  // Latihan Mode belajar yang berhenti di tengah tidak dihitung sebagai nilai. Catatan sebelum ada penanda parsial
+  // dikenali dari jumlah jawabannya; Mode ujian selalu mencatat semua soal.
+  const tuntas = (r) => !r.parsial && !(r.salah && r.benar && r.by && r.salah.length + r.benar.length < Object.values(r.by).reduce((n, x) => n + x.n, 0));
   const jepit = (sub, v) => Math.min(UJIAN[sub].max, Math.max(UJIAN[sub].pass, Math.round(Number(v)) || UJIAN[sub].pass));
 
   const SUBS = ['twk', 'tiu', 'tkp'];
@@ -62,5 +65,5 @@
     return { dinilai: cukup.length, lemah: cukup.filter((x) => x.p < 60), kuat: cukup.filter((x) => x.p >= 75).reverse() };
   };
 
-  window.NILAI = { UJIAN, MIN_TOTAL, MAX_TOTAL, bagi, selisih, terakhir, butuhSoal, nilaiTes, jepit, butuh, perBab, kuatLemah };
+  window.NILAI = { UJIAN, MIN_TOTAL, MAX_TOTAL, bagi, selisih, terakhir, butuhSoal, nilaiTes, tuntas, jepit, butuh, perBab, kuatLemah };
 })();
