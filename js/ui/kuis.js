@@ -45,7 +45,7 @@
 
     const card = el('section', 'card');
     const kepala = el('div', 'soal-kepala'), ket = el('div');
-    ket.append(el('div', 'tag', NAMA[q.sub] + ' · ' + A.judul(q.bab)), el('div', 'count', 'Soal ' + (state.i + 1) + ' dari ' + state.qs.length));
+    ket.append(el('h1', 'tag', NAMA[q.sub] + ' · ' + A.judul(q.bab)), el('div', 'count', 'Soal ' + (state.i + 1) + ' dari ' + state.qs.length));
     const no = el('span', 'soal-no', String(state.i + 1)); no.setAttribute('aria-hidden', 'true');
     kepala.append(no, ket);
     card.append(kepala, el('p', 'qtext', q.q));
@@ -65,7 +65,11 @@
     const fb = el('div', 'fb'); fb.id = 'fb'; app.append(fb);
     if (done && !ujian) paint();
     app.append(controls());
-    const pintas = el('p', 'pintasan'); pintas.append(el('kbd', null, 'A'), ' sampai ', el('kbd', null, 'E'), ' menjawab', el('span', 'jeda'), el('kbd', null, '←'), ' ', el('kbd', null, '→'), ' pindah soal');
+    const pintas = el('p', 'pintasan'), mati = A.pintasan.mati();
+    if (!mati) pintas.append(el('kbd', null, 'A'), ' sampai ', el('kbd', null, 'E'), ' menjawab', el('span', 'jeda'));
+    const ubah = el('button', 'link', mati ? 'Nyalakan pintasan A sampai E' : 'Matikan pintasan huruf');
+    ubah.onclick = () => { A.pintasan.ubah(); const y = scrollY; kuis(); window.scrollTo(0, y); app.querySelector('.pintasan .link').focus({ preventScroll: true }); };
+    pintas.append(el('kbd', null, '←'), ' ', el('kbd', null, '→'), ' pindah soal', el('span', 'jeda'), ubah);
     app.append(pintas);
     A.timer.jalan();
     A.sesi.simpan();
@@ -197,7 +201,7 @@
     const kepala = el('strong', null, head);
     if (sc !== maks(q)) kepala.append(el('span', null, (q.sub === 'tkp' ? ', terbaik ' : ', kuncinya ') + huruf));
     fb.append(kepala);
-    fb.append(el('div', 'lab', 'Pembahasan'), el('p', 'ex', q.e));
+    fb.append(el('h2', 'lab', 'Pembahasan'), el('p', 'ex', q.e));
     { const vz = A.bahas.ilustrasi(q); if (vz) fb.append(vz); }
     fb.append(A.bahas.caraCepat(q));
   }

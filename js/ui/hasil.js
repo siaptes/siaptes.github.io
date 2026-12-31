@@ -26,7 +26,7 @@
     });
     b.append(el('p', 'muted', 'Rata-rata dihitung dari soal yang dijawab. Anjuran detik per soal bukan aturan resmi; yang resmi hanya 100 menit untuk 110 soal.'));
     const d = el('details', 'rinci'), isi = el('div', 'tiap');
-    d.append(el('summary', null, 'Waktu tiap soal'), el('p', 'muted', 'Merah = lewat anjuran. Tekan untuk membuka soalnya.'), isi);
+    d.append(el('summary', null, 'Waktu tiap soal'), el('p', 'muted', 'Merah bergaris bawah = lewat anjuran. Tekan untuk membuka soalnya.'), isi);
     state.qs.forEach((q, i) => {
       const detik = (state.pakai[i] || 0) / 1000;
       const c = el('button', 'mchip' + (detik > window.WAKTU.anjuran(q) ? ' no' : ''), (i + 1) + ' · ' + window.WAKTU.jam(detik));
@@ -75,7 +75,7 @@
     if (skala) sum.append(el('p', 'muted', 'Ini perkiraan: persentase benar dikali nilai maksimal tiap tes. Soalnya buatan sendiri, jadi hanya untuk gambaran.'));
 
     const lembar = el('section', 'card lembar');
-    lembar.append(el('h2', null, 'Lembar jawabanmu'), el('p', 'muted', 'Tekan nomor untuk membuka soal dan pembahasannya.'), A.numberMap());
+    lembar.append(el('h2', null, 'Lembar jawabanmu'), el('p', 'muted', 'Bulat = benar, kotak = belum tepat, garis putus = dilewati. Tekan nomor untuk membuka soalnya.'), A.numberMap());
     app.append(sum, lembar);
     if (!state.saved) { state.saved = true; simpan(by, bad); A.sesi.hapus(); }
 

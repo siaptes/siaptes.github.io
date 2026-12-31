@@ -6,7 +6,7 @@
   // Wilayah "live": teks yang ditaruh di sini dibacakan pembaca layar.
   const suara = el('div', 'sr'); suara.setAttribute('role', 'status'); suara.id = 'suara';
   document.body.append(suara);
-  const ucap = (teks) => { suara.textContent = teks; };
+  const ucap = A.ucap = (teks) => { suara.textContent = teks; };
 
   const nama = (x) => x.getAttribute('aria-label') || x.textContent;
   const kembar = (x) => [...app.querySelectorAll(x.tagName)].filter((y) => nama(y) === nama(x));
@@ -40,12 +40,23 @@
   // capture jalan sebelum penangan tombol, bubble sesudahnya.
   ['click', 'change'].forEach((t) => { document.addEventListener(t, catat, true); document.addEventListener(t, pulihkan); });
 
+  // Pintasan huruf bisa dimatikan (WCAG 2.1.4): kontrol suara bisa mengetik huruf tanpa sengaja.
+  // Di layar sentuh petunjuk dan tombolnya disembunyikan, jadi pintasannya juga mati.
+  const LS = 'siapTesPintasan';
+  let mati = false;
+  try { mati = localStorage.getItem(LS) === 'mati'; } catch (e) { /* pakai bawaan */ }
+  A.pintasan = {
+    mati: () => mati,
+    nyala: () => !mati && !matchMedia('(pointer: coarse)').matches,
+    ubah: () => { mati = !mati; try { localStorage.setItem(LS, mati ? 'mati' : 'nyala'); } catch (e) { /* abaikan */ } },
+  };
+
   // Layar soal: A sampai E menjawab, panah kiri dan kanan pindah soal.
   document.addEventListener('keydown', (e) => {
     if (app.dataset.view !== 'quiz' || e.ctrlKey || e.metaKey || e.altKey || e.repeat || e.target.closest('input, dialog')) return;
     const nomor = 'abcde'.indexOf(e.key.toLowerCase());
     const panah = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
-    if (nomor >= 0) {
+    if (nomor >= 0 && A.pintasan.nyala()) {
       const o = app.querySelectorAll('.opt')[nomor];
       if (o && !o.disabled && !o.hidden) { e.preventDefault(); o.click(); if (A.sedangUjian()) ucap('Pilihan ' + A.LETTERS[nomor] + ' dipilih'); }
     } else if (panah) {

@@ -45,7 +45,7 @@
     if (state.tab === 'latihan') A.arah.keluar(); else A.arah.masuk();
     if (['all', 'lama', 'tambahan', 'salah'].includes(state.materi)) state.materi = 'sim';
     app.replaceChildren();
-    const tm = el('div', 'tema'); tm.setAttribute('aria-label', 'Tema');
+    const tm = el('div', 'tema'); tm.setAttribute('role', 'group'); tm.setAttribute('aria-label', 'Tema');
     [['sistem', 'Sistem'], ['terang', 'Terang'], ['gelap', 'Gelap']].forEach(([k, t]) => {
       const on = window.TEMA.pilihan() === k;
       const b = el('button', on ? 'on' : ''); b.setAttribute('aria-pressed', String(on)); b.title = 'Tema: ' + t;

@@ -32,7 +32,7 @@
     if (detak || app.dataset.view !== 'quiz') return;
     if (!A.sedangUjian() && (document.hidden || state.ans[state.i])) return;
     nomor = state.i; sejak = Date.now();
-    detak = setInterval(() => { catat(); if (++hitung % 10 === 0) A.sesi.simpan(); if (A.sedangUjian() && sisaWaktu() <= 0) A.hasil(); else tulis(); }, 500);
+    detak = setInterval(() => { catat(); if (++hitung % 10 === 0) A.sesi.simpan(); if (A.sedangUjian() && sisaWaktu() <= 0) { A.hasil(); A.fokusJudul(); A.ucap('Waktu habis. Ujian selesai, ini hasilnya.'); } else tulis(); }, 500);
   }
   function kotak() {
     const d = el('div', 'waktu'); d.setAttribute('role', 'timer');
