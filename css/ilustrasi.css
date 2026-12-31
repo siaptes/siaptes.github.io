@@ -37,4 +37,4 @@
 .vcn { font-size: 12px; font-weight: 700; }
 .vcl { font-size: 12px; font-weight: 700; color: var(--muted); }
 /* Gambar figural hitam di atas putih, jadi diberi alas terang saat mode gelap. */
-.gelap .figwrap, .gelap .figopt svg, .gelap .viz svg, .gelap .fb svg { background: #f6f7f9; border-radius: 8px; color: #14171f; }
+.gelap .figwrap, .gelap .opt svg, .gelap .viz svg, .gelap .fb svg { background: #f6f7f9; border-radius: 8px; color: #14171f; }

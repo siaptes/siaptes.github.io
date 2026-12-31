@@ -4,7 +4,7 @@
   const { el, state, NAMA, SUBS } = A;
   const { app } = A;
   const { skor: score, maks } = window.DRILL;
-  const { selisih, jepit } = window.NILAI;
+  const { UJIAN, MAX_TOTAL, selisih } = window.NILAI;
 
   const detikTotal = () => state.pakai.reduce((x, y) => x + (y || 0), 0) / 1000;
   function simpan(by, bad) {
@@ -18,9 +18,11 @@
   function waktuBox() {
     const { batas, lama, rataRata } = window.WAKTU;
     const b = el('section', 'card'), total = detikTotal(), jatah = batas(state.materi, state.qs);
-    b.append(el('h2', null, 'Waktu pengerjaan'), el('div', total > jatah ? 'kl-no' : 'kl-ok', 'Terpakai ' + lama(total) + ' dari ' + lama(jatah)));
+    b.append(el('h2', null, 'Waktu'), el('p', 'waktu-total' + (total > jatah ? ' kl-no' : ''), lama(total) + ' dari ' + lama(jatah)));
     rataRata(state.qs, state.ans, state.pakai).forEach((x) => {
-      b.append(el('div', x.rata > x.saran ? 'kl-no' : 'kl-ok', NAMA[x.sub] + ': rata-rata ' + x.rata + ' detik per soal (anjuran ' + x.saran + '), ' + x.lewat + ' dari ' + x.n + ' soal lewat anjuran'));
+      const r = el('div', 'waktu-baris');
+      r.append(el('b', null, NAMA[x.sub]), el('span', x.rata > x.saran ? 'kl-no' : '', x.rata + ' detik per soal'), el('span', 'waktu-ket', 'anjuran ' + x.saran + ', ' + x.lewat + ' dari ' + x.n + ' soal lewat'));
+      b.append(r);
     });
     b.append(el('p', 'muted', 'Rata-rata dihitung dari soal yang dijawab. Anjuran detik per soal bukan aturan resmi; yang resmi hanya 100 menit untuk 110 soal.'));
     const d = el('details', 'rinci'), isi = el('div', 'tiap');
@@ -49,44 +51,60 @@
       s.s += sc; s.m += mx; s.n++; if (!a || a.pick < 0) s.skip++;
       if (sc < mx) bad.push({ q, a, i });
     });
-    const sum = el('section', 'card');
-    Object.keys(by).forEach((k) => {
-      const s = by[k], p = Math.round((s.s / s.m) * 100);
-      const r = el('div', 'res');
-      const EX = window.NILAI.UJIAN[k];
-      const est = EX ? Math.round((s.s / s.m) * EX.max) : 0;
-      const left = el('div'); left.append(el('b', null, NAMA[k]), el('div', 'muted', (k === 'tkp' ? s.s + ' dari ' + s.m + ' poin' : s.s + ' dari ' + s.n + ' benar') + (s.skip ? ', ' + s.skip + ' dilewati' : '')));
-      if (EX && !['lama', 'tambahan', 'salah'].includes(state.materi)) { const ok = est >= EX.pass; left.append(el('div', 'ex-scale ' + (ok ? 'ok' : 'no'), 'Setara skor ujian ± ' + est + ' dari ' + EX.max + ' (batas lulus ' + EX.pass + '): ' + (ok ? 'di atas batas' : 'masih di bawah batas'))); const t = jepit(k, A.target[k]); left.append(el('div', 'ex-scale ' + (est >= t ? 'ok' : 'no'), 'Target kamu ' + t + ': ' + selisih(est, t))); }
-      const bar = el('div', 'bar'); const f = el('div', 'bar-f'); f.style.width = p + '%'; bar.append(f);
-      const skala = EX && !['lama', 'tambahan', 'salah'].includes(state.materi);
-      const besar = el('div', 'pct', skala ? String(est) : p + '%'); besar.append(el('small', null, skala ? 'dari ' + EX.max : 'benar'));
-      r.append(besar, left, bar);
-      sum.append(r);
+    const skala = !['lama', 'tambahan', 'salah'].includes(state.materi), tes = Object.keys(by);
+    const nilai = (k) => Math.round((by[k].s / by[k].m) * (skala ? UJIAN[k].max : 100));
+    const sum = el('section', 'card nilai-akhir');
+    // Putusan: satu kalimat dan satu angka besar. Rinciannya per tes di bawah.
+    const kurang = tes.filter((k) => skala && nilai(k) < UJIAN[k].pass), satu = tes.length === 1;
+    const angka = satu ? nilai(tes[0]) : skala ? tes.reduce((x, k) => x + nilai(k), 0) : Math.round((state.qs.length - bad.length) / state.qs.length * 100);
+    const besar = el('div', 'angka-akhir'); besar.append(el('b', null, angka + (skala ? '' : '%')), el('span', null, skala ? 'dari ' + (satu ? UJIAN[tes[0]].max : MAX_TOTAL) : satu && tes[0] === 'tkp' ? 'dari poin penuh' : 'benar'));
+    sum.append(besar);
+    if (skala) {
+      const p = el('strong', 'putusan ' + (kurang.length ? 'bad' : 'good'), kurang.length ? 'Belum lulus' : 'Lulus');
+      p.append(el('span', null, ', ' + (satu ? selisih(nilai(tes[0]), UJIAN[tes[0]].pass) : kurang.length ? kurang.map((k) => NAMA[k]).join(' dan ') + ' di bawah batas' : 'semua tes di atas batas')));
+      sum.append(p);
+    }
+    tes.forEach((k) => {
+      const s = by[k], r = el('div', 'res' + (satu ? ' satu' : '')), isi = el('div');
+      if (!satu) { const n = el('div', 'res-nilai'); n.append(el('span', null, NAMA[k]), el('b', null, nilai(k) + (skala ? '' : '%'))); r.append(n); }
+      if (skala) isi.append(A.nilai.penggaris(k, nilai(k)));
+      isi.append(el('div', 'muted', (k === 'tkp' ? s.s + ' dari ' + s.m + ' poin' : s.s + ' dari ' + s.n + ' benar') + (s.skip ? ', ' + s.skip + ' dilewati' : '')));
+      r.append(isi); sum.append(r);
     });
-    sum.append(el('p', 'muted', 'Skor ujian di atas hanya perkiraan: persentase benar dikali nilai maksimal tiap tes (TWK 150, TIU 175, TKP 225). Soal di sini buatan sendiri, jadi hanya untuk gambaran.'));
-    app.append(sum, waktuBox());
+    if (skala) sum.append(el('p', 'muted', 'Ini perkiraan: persentase benar dikali nilai maksimal tiap tes. Soalnya buatan sendiri, jadi hanya untuk gambaran.'));
+
+    const lembar = el('section', 'card lembar');
+    lembar.append(el('h2', null, 'Lembar jawabanmu'), el('p', 'muted', 'Tekan nomor untuk membuka soal dan pembahasannya.'), A.numberMap());
+    app.append(sum, lembar);
     if (!state.saved) { state.saved = true; simpan(by, bad); A.sesi.hapus(); }
 
     const kl = el('section', 'card');
     kl.append(el('h2', null, 'Kuat dan lemah di latihan ini'), A.nilai.babBox(state.qs.map((q, i) => ({ sub: q.sub, bab: q.bab, benar: score(q, state.ans[i]) === maks(q) })), 2));
-    app.append(kl);
+    kl.lastChild.className = 'deret';
+    app.append(kl, waktuBox());
 
     const rv = el('section', 'card');
     rv.append(el('h2', null, bad.length ? 'Yang perlu diulang (' + bad.length + ')' : 'Semua benar'));
-    const ulasan = ({ q, a }) => {
+    const ulasan = ({ q, a, i }) => {
       const d = el('details', 'rev');
-      d.append(el('summary', null, NAMA[q.sub] + ' · ' + A.judul(q.bab) + ': ' + q.q.split('\n')[0].slice(0, 80) + '…'));
+      const keyIdx = q.opts.findIndex((o) => (q.sub === 'tkp' ? o.score === 5 : o.ok)), pick = a ? a.pick : -1;
+      const warna = q.sub === 'tkp' ? 'mid' : 'wrong', bulat = (idx) => { const x = el('span', 'ltr', idx < 0 ? '–' : A.LETTERS[idx]); x.setAttribute('aria-hidden', 'true'); return x; };
+      const kepala = el('summary'), judul = el('span', 'rev-judul'), tanda = el('span', 'opt rev-tanda ' + (pick < 0 ? '' : warna));
+      judul.append(el('b', null, (i + 1) + '. ' + A.judul(q.bab)), el('span', null, q.q.split('\n')[0]));
+      tanda.append(bulat(pick)); kepala.append(judul, tanda); d.append(kepala);
       d.append(el('p', 'qtext', q.q));
       if (q.fig) { const fw = el('div', 'figwrap'); fw.innerHTML = q.fig; d.append(fw); }
-      const keyIdx = q.opts.findIndex((o) => (q.sub === 'tkp' ? o.score === 5 : o.ok));
-      const viewOf = (idx) => { const p = el('p', null); const t = el('span'); if (q.opts[idx].svg) { t.innerHTML = q.opts[idx].svg; } else t.textContent = q.opts[idx].t; p.append(A.LETTERS[idx] + '. ', t); return p; };
-      const mine = el('div', 'rv'); mine.append(el('div', 'lab', 'Jawabanmu'));
-      if (a && a.pick >= 0) mine.append(viewOf(a.pick)); else mine.append(el('p', null, '(dilewati / belum dijawab)'));
-      const kk = el('div', 'rv ok'); kk.append(el('div', 'lab', q.sub === 'tkp' ? 'Skor 5' : 'Kunci'), viewOf(keyIdx));
-      // Evaluasi: alasan khusus untuk jawaban yang dipilih dan kuncinya.
-      if (a && a.pick >= 0) { const al = A.bahas.alasan(q, q.opts[a.pick]); if (al) mine.append(el('div', 'why', al)); }
-      { const al = A.bahas.alasan(q, q.opts[keyIdx]); if (al) kk.append(el('div', 'why', al)); }
-      d.append(mine, kk);
+      // Evaluasi: jawaban yang dipilih dan kuncinya, masing-masing dengan alasannya.
+      const baris = (idx, cls, nama) => {
+        const o = q.opts[idx], r = el('div', 'opt ' + cls), tx = el('div', 'otx'), t = el('div', 'teks');
+        if (o.svg) t.innerHTML = o.svg; else t.textContent = o.t;
+        tx.append(el('div', 'otag', nama), t);
+        const al = A.bahas.alasan(q, o); if (al) tx.append(el('div', 'why', al));
+        r.append(bulat(idx), tx); return r;
+      };
+      const opsi = el('div', 'opts');
+      if (pick >= 0) opsi.append(baris(pick, warna, q.sub === 'tkp' ? 'Jawabanmu, skor ' + q.opts[pick].score : 'Jawabanmu')); else d.append(el('p', 'muted', 'Soal ini tidak kamu jawab.'));
+      opsi.append(baris(keyIdx, 'right', q.sub === 'tkp' ? 'Skor 5' : 'Kunci')); d.append(opsi);
       d.append(el('div', 'lab', 'Pembahasan'), el('p', 'ex', q.e));
       { const vz = A.bahas.ilustrasi(q); if (vz) d.append(vz); }
       d.append(A.bahas.caraCepat(q));
@@ -101,16 +119,15 @@
     }
     app.append(rv);
 
-    const w = el('div', 'actions');
-    const back = el('button', 'ghost half', '‹ Kembali ke soal'); back.onclick = () => { state.i = state.qs.length - 1; A.kuis(); };
-    const again = el('button', 'primary half', state.materi === 'lama' ? 'Ulangi materi lama' : state.materi === 'tambahan' ? 'Ulangi materi tambahan' : state.materi === 'salah' ? 'Ulangi soal ini' : 'Ulangi paket ini'); again.onclick = state.materi === 'salah' ? () => A.ulang(state.qs) : A.mulai;
-    w.append(back, again); app.append(w);
-    if (bad.length && bad.length < state.qs.length) {
-      const redo = el('button', 'ghost', 'Ulangi ' + bad.length + ' soal yang salah saja');
-      redo.onclick = () => A.ulang(bad.map((x) => x.q));
-      app.append(redo);
-    }
-    const menu = el('button', 'link skip', 'Kembali ke menu'); menu.onclick = () => A.menu(); app.append(menu);
+    // Tombol utama: mengulang yang salah, karena itu yang paling menaikkan nilai.
+    const w = el('div', 'actions'), bawah = el('div', 'bawah'), sebagian = bad.length && bad.length < state.qs.length;
+    const again = el('button', sebagian ? 'link' : 'primary half', state.materi === 'lama' ? 'Ulangi materi lama' : state.materi === 'tambahan' ? 'Ulangi materi tambahan' : state.materi === 'salah' ? 'Ulangi soal ini' : 'Ulangi paket ini'); again.onclick = state.materi === 'salah' ? () => A.ulang(state.qs) : A.mulai;
+    if (sebagian) {
+      const redo = el('button', 'primary half', 'Ulangi ' + bad.length + ' soal yang salah'); redo.onclick = () => A.ulang(bad.map((x) => x.q));
+      w.append(redo); bawah.append(again);
+    } else w.append(again);
+    const menu = el('button', 'link', 'Kembali ke menu'); menu.onclick = () => A.menu(); bawah.append(menu);
+    app.append(w, bawah);
     window.scrollTo(0, 0);
   }
 

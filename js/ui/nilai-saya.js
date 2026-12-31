@@ -113,7 +113,7 @@
     const tanda = (cls, nama, batas) => {
       const x = (batas / max) * 100, d = el('span', 'garisan-tanda ' + cls + (x > 50 ? ' kiri' : ''));
       d.style.left = x + '%';
-      d.append(el('b', null, nama + ' ' + batas), nilai == null ? '' : ' ' + selisih(nilai, batas));
+      d.append(el('b', null, nama + ' ' + batas), nilai == null ? '' : ' ' + selisih(nilai, batas).replace('sudah ', ''));
       return d;
     };
     p.append(tanda('lulus', 'Lulus', pass), el('span', 'garisan-rel'), tanda('tuju', 'Target', t));

@@ -194,6 +194,7 @@
   }
 
   A.kuis = kuis;
+  A.numberMap = numberMap;
   A.mulai = mulai;
   A.ulang = ulang;
   A.hasilPerSoal = hasilPerSoal;

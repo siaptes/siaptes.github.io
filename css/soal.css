@@ -53,8 +53,8 @@
 /* Opsi tanpa kotak: bulatan yang dihitamkan menjadi tanda pilihannya. */
 .opts { display: grid; border-bottom: 1px solid var(--line); }
 .opt { display: flex; gap: 16px; align-items: flex-start; text-align: left; width: 100%; min-height: 56px; padding: 12px 0; background: none; border: 0; border-top: 1px solid var(--line); }
-.opt:not(:disabled):hover { background: var(--soft); }
-.opt:not(:disabled):hover .ltr { border-color: var(--ink); }
+button.opt:not(:disabled):hover { background: var(--soft); }
+button.opt:not(:disabled):hover .ltr { border-color: var(--ink); }
 .opt[aria-pressed=true] .ltr { background: var(--pensil); border-color: var(--pensil); color: var(--pensil-ink); }
 .opt[aria-pressed=true] .teks { font-weight: 650; }
 .opt[hidden] { display: none; }
