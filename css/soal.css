@@ -49,6 +49,8 @@
 .count { color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
 .qtext { white-space: pre-line; margin: 0 0 14px; font-size: 18px; line-height: 1.55; text-wrap: pretty; }
 .figwrap { margin: 0 0 14px; overflow-x: auto; }
+/* Tabel yang sedikit lebih lebar dari HP mengecil, tidak perlu digeser. */
+.figwrap > svg { max-width: 100%; height: auto; }
 .figrow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .figrow svg { flex: none; }
 .sep { width: 14px; }
@@ -132,3 +134,17 @@ button.opt:not(:disabled):hover .ltr { border-color: var(--ink); }
 .pintasan .jeda { display: inline-block; width: 18px; }
 kbd { display: inline-block; min-width: 24px; padding: 1px 6px; border: 1px solid var(--ring); border-bottom-width: 3px; border-radius: 5px; font: inherit; font-size: 12px; font-weight: 600; text-align: center; color: var(--ink); }
 @media (pointer: coarse) { .pintasan { display: none; } }
+/* Layar sentuh: nomor selebar jari. Tiga baris cukup untuk 45 soal TKP di tablet. */
+@media (pointer: coarse) {
+  .map { max-height: 172px; }
+  .map .mchip { width: 44px; }
+}
+/* HP mendatar: ruang tegaknya sempit, jadi soal didahulukan. Nomor satu baris, rel skor disembunyikan, tombol tidak menempel. */
+@media (orientation: landscape) and (max-height: 500px) {
+  #app[data-view=quiz] .map { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  #app[data-view=quiz] .map .mchip { flex: none; }
+  .skorjalan { margin: 0; }
+  .skorjalan .garisan { display: none; }
+  #app[data-view=quiz] .card { margin-top: 0; padding-top: 8px; }
+  .actions.dock { position: static; }
+}

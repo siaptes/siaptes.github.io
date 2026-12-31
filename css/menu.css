@@ -2,8 +2,8 @@
 #app[data-view=home] { max-width: 1200px; }
 .bilah { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
 .hero h1 { margin: 0; font-size: 28px; letter-spacing: -.025em; line-height: 1.2; }
-.tema { display: flex; padding: 3px; border: 1px solid var(--line); border-radius: 99px; background: var(--card); }
-.tema button { display: grid; place-items: center; width: 44px; height: 40px; border: 0; border-radius: 99px; background: none; color: var(--muted); }
+.tema { display: flex; padding: 1px; border: 1px solid var(--line); border-radius: 99px; background: var(--card); }
+.tema button { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 99px; background: none; color: var(--muted); }
 .tema button:hover { color: var(--ink); }
 .tema button.on { background: var(--brand); color: var(--on-brand); }
 /* Gelap: biru disimpan untuk tombol utama dan pilihan aktif. */
@@ -89,6 +89,8 @@
   .angka-kotak b { font-size: 27px; }
   .angka-kotak span { font-size: 11px; }
 }
+/* HP mendatar: tombol Mulai tidak menempel, supaya tidak menutupi pilihan. */
+@media (orientation: landscape) and (max-height: 500px) { .mulai { position: static; } }
 @media (max-width: 359px) {
   .ljk { display: none; }
 }
