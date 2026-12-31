@@ -232,7 +232,8 @@
   };
   // s = { b: bentuk, isi, d: bentuk dalam, p: arah panah, t: arah titik hitam, o: arah titik putih, g: jumlah garis kecil, l: [garis],
   //       c: petak hitam pada kisi 3 × 3 (0 sampai 8), k: empat bentuk kecil dari atas searah jarum jam,
-  //       m: benda di petak kisi 3 × 3 { silang, lingkaran, segitiga }, r: arah segitiga itu, h: garis di dalam segi enam ('AC') }
+  //       m: benda di petak kisi 3 × 3 { silang, lingkaran, segitiga }, r: arah segitiga itu, h: garis di dalam segi enam ('AC'), hp: garis putus-putusnya,
+  //       z: bulatan di kisi 3 × 3 { hitam: [petak], putih: [petak] }, n: empat angka [atas, kanan, bawah, kiri] }
   function teks(s) {
     const x = [];
     if (s.b) x.push(s.b + (s.isi ? ' berisi' : ' kosong'));
@@ -245,7 +246,9 @@
     if (s.c) x.push('petak hitam ' + s.c.join(' '));
     if (s.k) x.push('keliling ' + s.k.join(', '));
     if (s.m) Object.keys(s.m).forEach((n) => x.push(n + ' di petak ' + (s.m[n] + 1) + (n === 'segitiga' ? ' menghadap ' + ARAH[s.r] : '')));
-    if (s.h) x.push('segi enam dengan garis ' + s.h.join(' dan '));
+    if (s.h) x.push('segi enam dengan garis ' + s.h.join(' dan ') + (s.hp ? ' dan garis putus-putus ' + s.hp.join(' dan ') : ''));
+    if (s.z) ['hitam', 'putih'].forEach((w) => { if ((s.z[w] || []).length) x.push('bulatan ' + w + ' di petak ' + s.z[w].map((i) => i + 1).join(' ')); });
+    if (s.n) x.push('angka atas ' + s.n[0] + ', kanan ' + s.n[1] + ', bawah ' + s.n[2] + ', kiri ' + s.n[3]);
     return x.join(', ');
   }
   function bentuk(nama, r, cy, isi) {
@@ -269,8 +272,11 @@
     if (s.h) {
       const P = [0, 1, 2, 3, 4, 5].map((i) => [30 + 18 * Math.sin((i * Math.PI) / 3), 30 - 18 * Math.cos((i * Math.PI) / 3)].map((x) => x.toFixed(1)));
       h += `<path d="M${P.map((x) => x.join(' ')).join('L')}Z${s.h.map((g) => [...g].map((x, i) => 'ML'[i] + P['ABCDEF'.indexOf(x)].join(' ')).join('')).join('')}" fill="none" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/>`;
+      if (s.hp) h += `<path d="${s.hp.map((g) => [...g].map((x, i) => 'ML'[i] + P['ABCDEF'.indexOf(x)].join(' ')).join('')).join('')}" fill="none" stroke="${INK}" stroke-width="1.8" stroke-dasharray="3 2.6"/>`;
       P.forEach((_, i) => { h += `<text x="${(30 + 24.5 * Math.sin((i * Math.PI) / 3)).toFixed(1)}" y="${(33 - 24.5 * Math.cos((i * Math.PI) / 3)).toFixed(1)}" text-anchor="middle" font-size="8" font-weight="700" fill="${INK}" font-family="system-ui,sans-serif">${'ABCDEF'[i]}</text>`; });
     }
+    if (s.z) [['hitam', INK], ['putih', '#fff']].forEach(([w, warna]) => (s.z[w] || []).forEach((i) => { h += `<circle cx="${13 + (i % 3) * 17}" cy="${13 + Math.floor(i / 3) * 17}" r="5" fill="${warna}" stroke="${INK}" stroke-width="1.6"/>`; }));
+    if (s.n) s.n.forEach((x, i) => { h += `<text x="${[30, 48, 30, 12][i]}" y="${[20, 37, 54, 37][i]}" text-anchor="middle" font-size="19" font-weight="700" fill="${INK}" font-family="system-ui,sans-serif">${x}</text>`; });
     return h + '</svg>';
   }
   const tanya = (u) => `<svg viewBox="0 0 60 60" width="${u || 64}" height="${u || 64}" role="img" aria-label="tanda tanya"><rect x=".75" y=".75" width="58.5" height="58.5" rx="4" fill="#fbfaf7" stroke="#8a1c1c" stroke-dasharray="4 3"/><text x="30" y="40" text-anchor="middle" font-size="28" font-weight="700" fill="#8a1c1c" font-family="system-ui,sans-serif">?</text></svg>`;
@@ -349,6 +355,6 @@
   // Latihan pendek (21 soal): 3 verbal, 13 numerik, 5 figural, seperti paket lain.
   const PENDEK = [0, 2, 6, 8, 9, 10, 11, 14, 15, 16, 17, 18, 20, 22, 23, 24, 26, 28, 30, 32, 33];
   root.TIU_KHUSUS = { 6: { semua, pendek: PENDEK } };
-  // Dipakai juga oleh js/paket7.js dan js/paket8.js.
+  // Dipakai juga oleh js/paket7.js sampai js/paket9.js.
   root.ALAT_TIU = { bx, rantai, PK, LAMA, pasangan, bagi, kali, persen, cukup, GARIS, putar, gambar, tanya, baris, kisi, cincin, pisah, panah, soalGambar, serial, deret5, analogi, beda };
 })(window);

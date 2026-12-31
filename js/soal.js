@@ -7,12 +7,12 @@
   [['twk', window.DATA_TWK], ['tkp', window.DATA_TKP], ['twksim', window.DATA_TWK_SIM], ['tkpsim', window.DATA_TKP_SIM], ['verbal', window.DATA_VERBAL]]
     .forEach(([k, data]) => Object.keys(data).forEach((p) => data[p].forEach((it, i) => { it.id = k + '-' + p + '-' + i; })));
   Object.keys(window.DATA_INDUKTIF).forEach((p) => { window.DATA_INDUKTIF[p].id = 'induktif-' + p; });
-  const JUMLAH_PAKET = 8;
+  const JUMLAH_PAKET = 9;
   const beriId = (awalan, items) => items.map((it, i) => Object.assign({}, it, { id: awalan + '-' + i }));
   const numerik = (p) => beriId('num' + p, window.GEN.numerikPaket(p));
   const figural = (p) => beriId('fig' + p, window.FIG.figuralPaket(p));
 
-  // Paket 6 sampai 8 punya daftar TIU sendiri (js/paket6.js sampai js/paket8.js); Paket 1 sampai 5 disusun dari bank dan generator.
+  // Paket 6 sampai 9 punya daftar TIU sendiri (js/paket6.js sampai js/paket9.js); Paket 1 sampai 5 disusun dari bank dan generator.
   const khusus = Object.fromEntries(Object.entries(window.TIU_KHUSUS).map(([p, x]) => [p, { semua: beriId('tiu' + p, x.semua), pendek: x.pendek }]));
 
   function build(paket, materi) {
