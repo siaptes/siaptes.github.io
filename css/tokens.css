@@ -10,7 +10,7 @@
   --s4: #cfe8d6; --s3: #f3e6bd; --s2: #f6d9c4; --s1: #f4c9c4;
   --hero: #205cdf; --hero-go: #fff; --hero-go-ink: #173f9e; --pensil: #ffc94d; --pensil-ink: #3a2a00;
   --shadow: 0 1px 2px rgb(16 24 40 / .05), 0 6px 20px rgb(16 24 40 / .06);
-  --r-lg: 18px; --r: 12px;
+  --tirai: rgb(16 20 30 / .45); --r-lg: 18px; --r: 12px;
 }
 /* Gelap: biru dibuat muda dan kalem dengan teks gelap di atasnya, dan bidang besar memakai abu netral. Biru pekat menyilaukan di latar gelap. */
 :root.gelap {
@@ -22,5 +22,5 @@
   --mid: #f0b752; --mid-bg: #332812; --mid-line: #6b5a25;
   --on-status: #0f1115; --bar: #535c6e; --ring: #737d92;
   --s4: #2c5a3b; --s3: #5a4a1c; --s2: #5a3a22; --s1: #5a2a26;
-  --shadow: none; --hero: #1c2029; --hero-go: #2c3342; --hero-go-ink: #eceef3;
+  --shadow: none; --tirai: rgb(0 0 0 / .65); --hero: #1c2029; --hero-go: #2c3342; --hero-go-ink: #eceef3;
 }

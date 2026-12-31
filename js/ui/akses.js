@@ -13,6 +13,9 @@
   const fokus = (x) => { if (x) x.focus({ preventScroll: true }); };
   const fokusBaca = (x) => { if (x) { x.tabIndex = -1; fokus(x); } };
 
+  // Sesudah pop up atau swipe kembali: tidak ada tombol asal, jadi fokus ke judul layar yang baru.
+  A.fokusJudul = () => { if (!app.contains(document.activeElement)) fokusBaca(app.querySelector(app.dataset.view === 'quiz' ? '.qtext' : 'h1')); };
+
   // Layar digambar ulang dari nol, jadi ingat tombol yang dipakai sebelum gambar ulang, lalu cari lagi sesudahnya.
   let jejak = null;
   function catat(e) {
@@ -22,8 +25,7 @@
   function pulihkan() {
     const j = jejak; jejak = null;
     if (!j) return;
-    // Tombol masih ada: paling-paling teksnya berubah ("Tekan lagi ..."), bacakan teks barunya.
-    if (j.x.isConnected) { if (j.x.dataset.yakin) ucap(j.x.textContent); return; }
+    if (j.x.isConnected) return;
     if (app.contains(document.activeElement)) return; // penangan tombolnya sudah mengatur fokus sendiri
     const quiz = app.dataset.view === 'quiz', pindah = j.layar !== app.dataset.view || (quiz && j.soal !== A.state.i);
     const hasil = quiz && app.querySelector('.fb.show > strong');
@@ -40,7 +42,7 @@
 
   // Layar soal: A sampai E menjawab, panah kiri dan kanan pindah soal.
   document.addEventListener('keydown', (e) => {
-    if (app.dataset.view !== 'quiz' || e.ctrlKey || e.metaKey || e.altKey || e.repeat || e.target.closest('input')) return;
+    if (app.dataset.view !== 'quiz' || e.ctrlKey || e.metaKey || e.altKey || e.repeat || e.target.closest('input, dialog')) return;
     const nomor = 'abcde'.indexOf(e.key.toLowerCase());
     const panah = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
     if (nomor >= 0) {

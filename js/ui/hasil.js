@@ -38,6 +38,7 @@
   }
 
   function hasil() {
+    A.arah.tutup(); A.arah.masuk();
     A.timer.berhenti();
     // Mode ujian: soal kosong dihitung dilewati, supaya pembahasannya terbuka saat ditinjau.
     if (A.sedangUjian()) state.qs.forEach((q, i) => { if (!state.ans[i]) state.ans[i] = { pick: -1 }; });

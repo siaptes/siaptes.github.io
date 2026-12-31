@@ -42,6 +42,7 @@
   function menu() {
     A.timer.berhenti();
     app.dataset.view = 'home';
+    if (state.tab === 'latihan') A.arah.keluar(); else A.arah.masuk();
     if (['all', 'lama', 'tambahan', 'salah'].includes(state.materi)) state.materi = 'sim';
     app.replaceChildren();
     const tm = el('div', 'tema'); tm.setAttribute('aria-label', 'Tema');

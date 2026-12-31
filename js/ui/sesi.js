@@ -8,6 +8,8 @@
 
   function simpan() {
     if (state.saved || app.dataset.view !== 'quiz' || !state.ans.some(Boolean)) return;
+    // Latihan lama yang ditinggal akan tertimpa: catat dulu soal yang salah.
+    if (!milik) catatSalah(baca());
     milik = true;
     const isi = {
       t: Date.now(), ujian: state.ujian, paket: state.paket, materi: state.materi, i: state.i,
@@ -18,6 +20,7 @@
     };
     try { localStorage.setItem(LS, JSON.stringify(isi)); } catch (e) { /* abaikan */ }
   }
+  function catatSalah(s) { if (s) window.RIWAYAT.tambah({ t: Date.now(), parsial: true, ...A.hasilPerSoal(s) }); }
   function hapus() { if (milik) buang(); }
   function buang() { milik = false; try { localStorage.removeItem(LS); } catch (e) { /* abaikan */ } }
   function lepas() { milik = false; }
@@ -52,8 +55,11 @@
     const nama = { sim: 'Simulasi Paket ' + s.paket, all: 'Latihan pendek Paket ' + s.paket, lama: 'Materi lama', tambahan: 'Materi tambahan', salah: 'Ulang soal salah' }[s.materi] || A.NAMA[s.materi] + ' Paket ' + s.paket;
     const c = el('section', 'card sesi'), w = el('div', 'actions');
     c.append(el('h2', null, 'Latihan belum selesai'), el('p', 'muted', nama + ' · Mode ' + (s.ujian ? 'ujian' : 'belajar') + '. Terjawab ' + s.ans.filter(Boolean).length + ' dari ' + s.qs.length + ', sisa waktu ' + jam(sisa) + '.'));
-    const b = el('button', 'ghost half', 'Buang'), l = el('button', 'primary half', 'Lanjutkan');
-    b.onclick = () => { if (!b.dataset.yakin) { b.dataset.yakin = '1'; b.textContent = 'Tekan lagi untuk buang'; return; } buang(); A.menu(); };
+    const b = el('button', 'ghost half', 'Hapus'), l = el('button', 'primary half', 'Lanjutkan');
+    b.onclick = () => A.tanya({
+      judul: 'Hapus latihan ini?', isi: nama + ' tidak bisa dilanjutkan lagi. Soal yang salah tetap masuk daftar untuk diulang.',
+      batal: 'Batal', ya: 'Hapus', bahaya: true, aksi: () => { catatSalah(s); buang(); A.menu(); },
+    });
     l.onclick = () => lanjut(s);
     w.append(b, l); c.append(w);
     return c;

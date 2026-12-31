@@ -30,3 +30,17 @@ button:disabled { cursor: not-allowed; }
 .kl { margin-top: 12px; font-size: 14px; }
 .kl-ok { color: var(--good); font-size: 14px; }
 .kl-no { color: var(--bad); font-size: 14px; }
+/* Pop up tanya: di tengah layar, dan di HP menempel di bawah supaya terjangkau jempol. */
+.tanya { width: min(420px, calc(100% - 32px)); padding: 24px; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--card); color: var(--ink); }
+.tanya::backdrop { background: var(--tirai); }
+.tanya h2 { margin: 0; font-size: 24px; line-height: 1.2; letter-spacing: -.03em; }
+.tanya p { margin: 8px 0 0; color: var(--muted); font-size: 15px; }
+.tanya .actions { margin-top: 22px; }
+.tanya .actions button { min-height: 48px; margin: 0; padding: 10px 14px; }
+.tanya .ghost { background: none; }
+.bahaya, .bahaya:hover { background: var(--bad); color: var(--on-status); }
+@media (max-width: 600px) { .tanya { margin-bottom: 16px; } }
+@media (prefers-reduced-motion: no-preference) {
+  .tanya { animation: muncul .16s ease-out; }
+  @keyframes muncul { from { transform: translateY(10px); } }
+}

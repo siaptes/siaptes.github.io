@@ -9,13 +9,26 @@
   function mulai() { buka(window.DRILL.build(state.paket, state.materi)); }
   function ulang(qs) { state.materi = 'salah'; buka(qs); }
 
-  function hasilPerSoal() {
+  function hasilPerSoal(s = state) {
     const salah = [], benar = [];
-    state.qs.forEach((q, i) => { const a = state.ans[i]; if (a) (score(q, a) === maks(q) ? benar : salah).push(q.id); });
+    s.qs.forEach((q, i) => { const a = s.ans[i]; if (a) (score(q, a) === maks(q) ? benar : salah).push(q.id); });
     return { salah, benar };
   }
 
+  // Meninggalkan layar soal. false = masih ditanyakan atau pindah ke layar hasil, jadi belum sampai menu.
+  function keluarKuis() {
+    if (state.saved) { A.hasil(); return false; }
+    const n = state.ans.filter(Boolean).length;
+    if (!n) return true;
+    A.tanya({
+      judul: 'Berhenti dulu?', isi: n + ' dari ' + state.qs.length + ' soal sudah dijawab. Jawaban dan sisa waktumu disimpan, jadi bisa dilanjutkan dari menu.',
+      batal: 'Tetap di sini', ya: 'Ke menu', aksi: () => A.menu(),
+    });
+    return false;
+  }
+
   function kuis() {
+    A.arah.masuk();
     A.timer.berhenti();
     app.dataset.view = 'quiz';
     const ujian = A.sedangUjian();
@@ -24,14 +37,7 @@
     app.replaceChildren();
 
     const nav = el('div', 'nav');
-    const menu = el('button', 'link', '‹ Menu'); menu.onclick = () => {
-      if (state.saved || !state.ans.some(Boolean)) return A.menu();
-      // Dua kali tekan: tanpa dialog confirm(), yang bisa diblokir di dalam bingkai artifact.
-      if (!menu.dataset.yakin) { menu.dataset.yakin = '1'; menu.textContent = 'Jawaban belum selesai. Tekan lagi untuk keluar'; return; }
-      A.timer.berhenti(); A.sesi.hapus();
-      window.RIWAYAT.tambah({ t: Date.now(), parsial: true, ...hasilPerSoal() });
-      A.menu();
-    };
+    const menu = el('button', 'link', state.saved ? '‹ Hasil' : '‹ Menu'); menu.onclick = () => { if (keluarKuis()) A.menu(); };
     nav.append(menu, A.timer.kotak());
     app.append(nav, numberMap());
     { const cur = document.querySelector('.mchip.cur'); if (cur) { const m = cur.parentNode; m.scrollLeft = cur.offsetLeft - m.clientWidth / 2 + cur.offsetWidth / 2; m.scrollTop = cur.offsetTop - 4; } }
@@ -86,21 +92,24 @@
     }
     // Biru hanya kalau soal ini sudah dijawab. Sebelum itu yang utama adalah opsinya.
     const next = el('button', (siap ? 'primary' : 'ghost') + ' half', last ? 'Lihat hasil' : siap ? 'Berikutnya, soal\u00a0' + (state.i + 2) : 'Lewati ke soal\u00a0' + (state.i + 2));
-    next.onclick = () => { if (last) selesai(next); else { state.i++; kuis(); } };
+    next.onclick = () => { if (last) selesai(); else { state.i++; kuis(); } };
     w.append(next);
     if (siap) w.classList.add('dock');
     const wrap = document.createDocumentFragment(), bawah = el('div', 'bawah');
     if (!siap) { const skip = el('button', 'link', 'Buka jawabannya'); skip.onclick = () => choose(-1); bawah.append(skip); }
-    if (!last) { const fin = el('button', 'link', 'Selesai di sini, lihat hasil'); fin.onclick = () => selesai(fin); bawah.append(fin); }
+    if (!last) { const fin = el('button', 'link', 'Selesai di sini, lihat hasil'); fin.onclick = selesai; bawah.append(fin); }
     wrap.append(w, bawah);
     return wrap;
   }
 
-  // Di Mode ujian hasil tidak bisa dibatalkan, jadi perlu dua kali tekan.
-  function selesai(tombol) {
-    if (!A.sedangUjian() || tombol.dataset.yakin) return A.hasil();
+  // Di Mode ujian hasil tidak bisa dibatalkan, jadi ditanyakan dulu.
+  function selesai() {
+    if (!A.sedangUjian()) return A.hasil();
     const kosong = state.qs.filter((q, i) => !state.ans[i]).length;
-    tombol.dataset.yakin = '1'; tombol.textContent = (kosong ? kosong + ' soal belum dijawab. ' : '') + 'Tekan lagi untuk selesai';
+    A.tanya({
+      judul: 'Selesaikan ujian?', isi: (kosong ? kosong + ' soal belum dijawab. ' : 'Semua soal sudah dijawab. ') + 'Setelah ini jawaban tidak bisa diubah.',
+      batal: 'Kembali ke soal', ya: 'Selesai', aksi: () => A.hasil(),
+    });
   }
 
   // Deretan nomor soal: klik untuk loncat ke soal mana pun (tanpa mengunci jawaban).
@@ -195,6 +204,7 @@
 
   A.kuis = kuis;
   A.numberMap = numberMap;
+  A.keluarKuis = keluarKuis;
   A.mulai = mulai;
   A.ulang = ulang;
   A.hasilPerSoal = hasilPerSoal;
