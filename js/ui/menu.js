@@ -129,7 +129,10 @@
 
     const go = el('button', 'primary mulai', 'Mulai Paket ' + state.paket);
     go.onclick = A.mulai;
-    utama.append(go);
+    // Ringkasan pilihan hanya tampil di laptop, di samping tombol yang ringkas.
+    const bilahMulai = el('div', 'bilah-mulai');
+    bilahMulai.append(el('span', null, (k === 'sim' ? 'Simulasi' : NAMA[k]) + ', mode ' + (state.ujian ? 'ujian' : 'belajar')), go);
+    utama.append(bilahMulai);
     const belum = window.RIWAYAT.belumBenar();
     const wrong = [...window.DRILL.semua().values()].filter((q) => belum.has(q.id));
     if (wrong.length) {

@@ -69,7 +69,9 @@
 .skormat-kepala strong { font-size: 18px; letter-spacing: -.015em; color: var(--ink); }
 .skormat-kepala b { font-size: 44px; line-height: 1; letter-spacing: -.04em; color: var(--ink); font-variant-numeric: tabular-nums; }
 /* Tombol Mulai menempel di bawah layar, tidak perlu menggulir untuk memulai. */
-.mulai { position: sticky; bottom: 10px; z-index: 2; box-shadow: 0 0 0 8px var(--bg); }
+.bilah-mulai { position: sticky; bottom: 0; z-index: 2; margin-top: 8px; padding: 8px 0 calc(10px + env(safe-area-inset-bottom)); background: var(--bg); }
+.bilah-mulai span { display: none; }
+.mulai { margin-top: 0; }
 /* Laptop: sepuluh paket satu baris, supaya ketiga langkah dan tombol Mulai terlihat tanpa menggulir. */
 @media (min-width: 900px) {
   .chips.paket { grid-template-columns: repeat(10, 1fr); }
@@ -90,7 +92,7 @@
   .angka-kotak span { font-size: 11px; }
 }
 /* HP mendatar: tombol Mulai tidak menempel, supaya tidak menutupi pilihan. */
-@media (orientation: landscape) and (max-height: 500px) { .mulai { position: static; } }
+@media (orientation: landscape) and (max-height: 500px) { .bilah-mulai { position: static; } }
 @media (max-width: 359px) {
   .ljk { display: none; }
 }

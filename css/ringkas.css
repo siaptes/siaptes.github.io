@@ -1,0 +1,26 @@
+/* Laptop dengan mouse: tombol selebar isinya. Layar sentuh memakai ukuran besar di file lain. */
+@media (min-width: 900px) and (pointer: fine) {
+  .primary, .ghost, #app[data-view=quiz] .actions .primary, #app[data-view=quiz] .actions .ghost { width: auto; min-height: 40px; padding: 8px 18px; border-radius: 10px; font-size: 15px; }
+  .half { flex: none; }
+  .actions { align-items: center; }
+
+  .tema button { width: 36px; height: 34px; }
+  .tema svg { width: 16px; height: 16px; }
+
+  .bilah-mulai { display: flex; justify-content: space-between; align-items: center; gap: 16px; border-top: 1px solid var(--line); }
+  .bilah-mulai span { display: block; color: var(--muted); font-size: 14px; }
+  .primary.mulai { min-width: 180px; min-height: 44px; }
+
+  /* Kartu lanjutkan: keterangan di kiri, tombol di kanan. */
+  .sesi { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 24px; align-items: center; }
+  .sesi h2, .sesi .muted { grid-column: 1; margin: 0; }
+  .sesi .actions { grid-area: 1 / 2 / span 2; margin: 0; }
+
+  /* Sebelumnya di kiri, Berikutnya di kanan. */
+  #app[data-view=quiz] .actions .half { min-width: 180px; margin-left: auto; }
+  #app[data-view=quiz] .actions .mundur { padding-left: 0; }
+  .actions.dock { border-top: 1px solid var(--line); }
+
+  .tanya .actions { justify-content: flex-end; }
+  .tanya .actions button { min-height: 40px; padding: 8px 16px; }
+}
