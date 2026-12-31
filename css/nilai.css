@@ -38,8 +38,7 @@
 .grafik-lulus { position: absolute; left: 0; right: 0; border-top: 1.5px dashed var(--muted); pointer-events: none; }
 
 /* Layar hasil: satu angka besar dan putusannya, lalu penggaris tiap tes. */
-#app[data-view=result] .hero h1 { padding-left: 5px; font-size: 20px; }
-#app[data-view=result] .hero h1::before { margin-right: .6em; }
+#app[data-view=result] .hero h1 { font-size: 20px; }
 .nilai-akhir { border-top: 0; }
 .angka-akhir { display: flex; align-items: baseline; gap: 12px; color: var(--muted); font-size: 18px; font-weight: 650; }
 .angka-akhir b { font-size: 104px; line-height: .95; letter-spacing: -.06em; color: var(--ink); font-variant-numeric: tabular-nums; }

@@ -8,18 +8,19 @@
   --mid: #8a5300; --mid-bg: #fff3dd; --mid-line: #e8c27a;
   --on-status: #fff; --bar: #aab1bf; --ring: #7f8798;
   --s4: #cfe8d6; --s3: #f3e6bd; --s2: #f6d9c4; --s1: #f4c9c4;
-  --hero: #205cdf; --pensil: #ffc94d; --pensil-ink: #3a2a00;
+  --hero: #205cdf; --hero-go: #fff; --hero-go-ink: #173f9e; --pensil: #ffc94d; --pensil-ink: #3a2a00;
   --shadow: 0 1px 2px rgb(16 24 40 / .05), 0 6px 20px rgb(16 24 40 / .06);
   --r-lg: 18px; --r: 12px;
 }
+/* Gelap: biru dibuat muda dan kalem dengan teks gelap di atasnya, dan bidang besar memakai abu netral. Biru pekat menyilaukan di latar gelap. */
 :root.gelap {
   color-scheme: dark;
   --bg: #0f1115; --card: #181b22; --soft: #20242d; --line: #2e3440; --ink: #eceef3; --muted: #a0a8b8;
-  --brand: #205cdf; --brand-d: #2f6cf0; --brand-ink: #8fb0ff; --brand-bg: #1a2746; --on-brand: #fff;
+  --brand: #7f9ddd; --brand-d: #93aee6; --brand-ink: #a3bbee; --brand-bg: #20283a; --on-brand: #0f1626;
   --good: #63d391; --good-bg: #15291d; --good-line: #2c5a3b;
   --bad: #ff948a; --bad-bg: #351c1b; --bad-line: #6a312d;
   --mid: #f0b752; --mid-bg: #332812; --mid-line: #6b5a25;
   --on-status: #0f1115; --bar: #535c6e; --ring: #737d92;
   --s4: #2c5a3b; --s3: #5a4a1c; --s2: #5a3a22; --s1: #5a2a26;
-  --shadow: none; --hero: #1b46ad;
+  --shadow: none; --hero: #1c2029; --hero-go: #2c3342; --hero-go-ink: #eceef3;
 }
