@@ -113,8 +113,17 @@ button.opt:not(:disabled):hover .ltr { border-color: var(--ink); }
 .actions.dock { position: sticky; bottom: 0; z-index: 2; background: var(--bg); padding: 8px 0 calc(8px + env(safe-area-inset-bottom)); }
 #app[data-view=quiz] .actions .primary, #app[data-view=quiz] .actions .ghost { min-height: 48px; margin-top: 0; }
 .mundur { flex: none; width: auto; padding: 12px 18px; border-color: transparent; background: none; }
-.bawah { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 20px; margin-top: 6px; }
-.bawah .link { min-height: 44px; }
+/* HP dan tablet: tombol utama selebar layar, dua tautan di baris bawahnya. Susunan laptop ada di ringkas.css. */
+.kaki { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 16px; }
+.kaki .actions { display: contents; }
+.kaki .half { flex: 1 1 60%; }
+.kaki .half:first-child, .kaki .buka:first-child + .half { flex-basis: 100%; }
+.kaki .link { min-height: 44px; }
+.kaki .buka { order: 1; }
+.kaki .tamat { order: 1; margin-left: auto; }
+.dock + .kaki { margin-top: 6px; }
+.dock + .kaki .tamat { margin-left: 0; }
+.kaki .pintasan { order: 2; flex-basis: 100%; margin: 8px 0 0; }
 
 /* Layar kecil: daftar nomor satu baris yang bisa digeser, supaya soal tidak terdorong ke bawah. */
 @media (max-width: 600px) {

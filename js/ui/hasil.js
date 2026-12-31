@@ -122,14 +122,15 @@
     app.append(rv);
 
     // Tombol utama: mengulang yang salah, karena itu yang paling menaikkan nilai.
-    const w = el('div', 'actions'), bawah = el('div', 'bawah'), sebagian = bad.length && bad.length < state.qs.length;
+    const w = el('div', 'actions'), kaki = el('div', 'kaki sebaris'), sebagian = bad.length && bad.length < state.qs.length;
     const again = el('button', sebagian ? 'link' : 'primary half', state.materi === 'lama' ? 'Ulangi materi lama' : state.materi === 'tambahan' ? 'Ulangi materi tambahan' : state.materi === 'salah' ? 'Ulangi soal ini' : 'Ulangi paket ini'); again.onclick = state.materi === 'salah' ? () => A.ulang(state.qs) : A.mulai;
+    kaki.append(w);
     if (sebagian) {
       const redo = el('button', 'primary half', 'Ulangi ' + bad.length + ' soal yang salah'); redo.onclick = () => A.ulang(bad.map((x) => x.q));
-      w.append(redo); bawah.append(again);
+      w.append(redo); kaki.append(again);
     } else w.append(again);
-    const menu = el('button', 'link', 'Kembali ke menu'); menu.onclick = () => A.menu(); bawah.append(menu);
-    app.append(w, bawah);
+    const menu = el('button', 'link tamat', 'Kembali ke menu'); menu.onclick = () => A.menu(); kaki.append(menu);
+    app.append(kaki);
     window.scrollTo(0, 0);
   }
 

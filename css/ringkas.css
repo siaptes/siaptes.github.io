@@ -18,7 +18,22 @@
 
   /* Sebelumnya di kiri, Berikutnya di kanan. */
   #app[data-view=quiz] .actions .half { min-width: 180px; margin-left: auto; }
-  #app[data-view=quiz] .actions .mundur { padding-left: 0; }
+  #app[data-view=quiz] .actions .mundur { border-color: var(--line); background: var(--card); }
+  #app[data-view=quiz] .actions .mundur:hover { border-color: var(--brand); }
+  .kaki .actions { display: flex; flex: 1 1 100%; gap: 14px; margin: 0; }
+  .kaki .half, .kaki .half:first-child, .kaki .buka:first-child + .half { flex: none; }
+  .kaki .link { min-height: 40px; font-size: 14px; }
+  .kaki .buka, .kaki .tamat, .kaki .pintasan { order: 0; }
+  .kaki .tamat { margin-left: 0; }
+  .kaki .pintasan { flex: none; margin: 0 0 0 auto; }
+  .kaki .pintasan .link { min-height: 32px; font-size: 13px; }
+  /* Garis pemisah: tautan yang mengakhiri latihan dijauhkan dari tombol pindah soal supaya tidak salah tekan. */
+  #app[data-view=quiz] .kaki .actions { padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+
+  /* Layar hasil: semua pilihan satu baris. */
+  .sebaris { gap: 20px; }
+  .sebaris .actions { flex: none; }
+  .sebaris .tamat { margin-left: auto; }
   .actions.dock { border-top: 1px solid var(--line); }
 
   .tanya .actions { justify-content: flex-end; }

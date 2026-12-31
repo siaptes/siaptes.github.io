@@ -65,13 +65,13 @@
 
     const fb = el('div', 'fb'); fb.id = 'fb'; app.append(fb);
     if (done && !ujian) paint();
-    app.append(controls());
+    const kaki = controls();
     const pintas = el('p', 'pintasan'), mati = A.pintasan.mati();
     if (!mati) pintas.append(el('kbd', null, 'A'), ' sampai ', el('kbd', null, 'E'), ' menjawab', el('span', 'jeda'));
     const ubah = el('button', 'link', mati ? 'Nyalakan pintasan A sampai E' : 'Matikan pintasan huruf');
     ubah.onclick = () => { A.pintasan.ubah(); const y = scrollY; kuis(); window.scrollTo(0, y); app.querySelector('.pintasan .link').focus({ preventScroll: true }); };
     pintas.append(el('kbd', null, '←'), ' ', el('kbd', null, '→'), ' pindah soal', el('span', 'jeda'), ubah);
-    app.append(pintas);
+    kaki.append(pintas); app.append(kaki);
     A.timer.jalan();
     A.sesi.simpan();
     window.scrollTo(0, 0);
@@ -87,24 +87,24 @@
     return d;
   }
 
+  // Kaki layar: Sebelumnya, Buka jawabannya, dan Lewati satu kelompok; Selesai dan pintasan di bawahnya.
   function controls() {
-    const w = el('div', 'actions');
+    const w = el('div', 'actions'), kaki = el('div', 'kaki');
     const last = state.i + 1 === state.qs.length, siap = state.ans[state.i] || A.sedangUjian();
     if (state.i > 0) {
       const prev = el('button', 'ghost mundur', 'Sebelumnya');
       prev.onclick = () => { state.i--; kuis(); };
       w.append(prev);
     }
+    if (!siap) { const skip = el('button', 'link buka', 'Buka jawabannya'); skip.onclick = () => choose(-1); w.append(skip); }
     // Biru hanya kalau soal ini sudah dijawab. Sebelum itu yang utama adalah opsinya.
     const next = el('button', (siap ? 'primary' : 'ghost') + ' half', last ? 'Lihat hasil' : siap ? 'Berikutnya, soal\u00a0' + (state.i + 2) : 'Lewati ke soal\u00a0' + (state.i + 2));
     next.onclick = () => { if (last) selesai(); else { state.i++; kuis(); } };
     w.append(next);
-    if (siap) w.classList.add('dock');
-    const wrap = document.createDocumentFragment(), bawah = el('div', 'bawah');
-    if (!siap) { const skip = el('button', 'link', 'Buka jawabannya'); skip.onclick = () => choose(-1); bawah.append(skip); }
-    if (!last) { const fin = el('button', 'link', 'Selesai di sini, lihat hasil'); fin.onclick = selesai; bawah.append(fin); }
-    wrap.append(w, bawah);
-    return wrap;
+    // Setelah dijawab, tombolnya menempel di bawah layar selama pembahasan digulir.
+    if (siap) { w.classList.add('dock'); app.append(w); } else kaki.append(w);
+    if (!last) { const fin = el('button', 'link tamat', 'Selesai di sini, lihat hasil'); fin.onclick = selesai; kaki.append(fin); }
+    return kaki;
   }
 
   // Di Mode ujian hasil tidak bisa dibatalkan, jadi ditanyakan dulu.
