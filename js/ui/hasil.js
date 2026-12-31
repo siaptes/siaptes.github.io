@@ -28,7 +28,7 @@
     state.qs.forEach((q, i) => {
       const detik = (state.pakai[i] || 0) / 1000;
       const c = el('button', 'mchip' + (detik > window.WAKTU.anjuran(q) ? ' no' : ''), (i + 1) + ' · ' + window.WAKTU.jam(detik));
-      c.title = NAMA[q.sub] + ' · ' + q.bab + ', anjuran ' + window.WAKTU.jam(window.WAKTU.anjuran(q));
+      c.title = NAMA[q.sub] + ' · ' + A.judul(q.bab) + ', anjuran ' + window.WAKTU.jam(window.WAKTU.anjuran(q));
       c.onclick = () => { state.i = i; A.kuis(); }; isi.append(c);
     });
     b.append(d);
@@ -75,7 +75,7 @@
     rv.append(el('h2', null, bad.length ? 'Yang perlu diulang (' + bad.length + ')' : 'Semua benar'));
     const ulasan = ({ q, a }) => {
       const d = el('details', 'rev');
-      d.append(el('summary', null, NAMA[q.sub] + ' · ' + q.bab + ': ' + q.q.split('\n')[0].slice(0, 80) + '…'));
+      d.append(el('summary', null, NAMA[q.sub] + ' · ' + A.judul(q.bab) + ': ' + q.q.split('\n')[0].slice(0, 80) + '…'));
       d.append(el('p', 'qtext', q.q));
       if (q.fig) { const fw = el('div', 'figwrap'); fw.innerHTML = q.fig; d.append(fw); }
       const keyIdx = q.opts.findIndex((o) => (q.sub === 'tkp' ? o.score === 5 : o.ok));

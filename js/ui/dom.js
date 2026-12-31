@@ -17,6 +17,8 @@
     NAMA: { tiu: 'TIU', twk: 'TWK', tkp: 'TKP' },
     SUBS: ['twk', 'tiu', 'tkp'],
     LETTERS: 'ABCDE',
+    // Nama bab untuk dibaca: 'NUMERIK - DERET ANGKA' menjadi 'Numerik: deret angka'.
+    judul: (bab) => (bab[0] + bab.slice(1).toLowerCase()).replace(' - ', ': ').replace(/\btik\b/, 'TIK').replace('indonesia', 'Indonesia'),
     // Sedang mengerjakan dalam Mode ujian. Setelah selesai, layar soal kembali menampilkan pembahasan.
     sedangUjian: () => state.ujian && !state.saved,
     pilihMode: (u) => { state.ujian = u; try { localStorage.setItem(LS_MODE, u ? 'ujian' : 'belajar'); } catch (e) { /* abaikan */ } },

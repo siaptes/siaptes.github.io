@@ -3,7 +3,7 @@
   const A = window.APP;
   const { el, state, NAMA, SUBS } = A;
   const { app } = A;
-  const { UJIAN, terakhir, selisih, jepit } = window.NILAI;
+  const { UJIAN, terakhir, butuhSoal, jepit } = window.NILAI;
   const INFO = {
     all: 'Urutan: TIU, TWK, lalu TKP. 13 dari 21 soal TIU adalah numerik.',
     tiu: 'Tes Intelegensi Umum. Fokus numerik (berhitung, deret angka, perbandingan kuantitatif, soal cerita), plus penalaran induktif dan 6 soal figural (serial, analogi, matriks).',
@@ -23,6 +23,7 @@
     10: 'Paket 10 memakai cerita TKP yang panjang, sekitar dua kali paket lain, untuk melatih membaca cepat. 6 dari 35 soal TIU (data cukup, ketidaksamaan) tidak ada di kisi-kisi 2026, tetapi masih muncul di tryout.',
   };
 
+  const kecil = (s) => s[0].toLowerCase() + s.slice(1);
   // Batas waktu paket dan anjuran detik per soal untuk materi yang dipilih.
   function infoWaktu(k) {
     const { rentang, batas, lama } = window.WAKTU;
@@ -105,10 +106,10 @@
     if (UJIAN[k]) {
       const v = terakhir(runs, k), t = jepit(k, A.target[k]), pg = UJIAN[k].pass;
       const info = el('div', 'skormat');
-      info.append(el('b', null, v == null ? 'Belum ada skor ' + NAMA[k] : 'Skor ' + NAMA[k] + ' terakhir: ' + v + ' dari ' + UJIAN[k].max));
-      [['Passing grade', pg], ['Target kamu', t]].forEach(([nama, batas]) => {
-        info.append(el('div', v == null ? '' : v >= batas ? 'kl-ok' : 'kl-no', nama + ' ' + batas + (v == null ? '' : ': ' + selisih(v, batas))));
-      });
+      const kepala = el('div', 'skormat-kepala');
+      if (v == null) kepala.append(el('strong', null, 'Belum ada skor ' + NAMA[k]));
+      else kepala.append(el('b', null, String(v)), el('span', null, 'dari ' + UJIAN[k].max + ', skor ' + NAMA[k] + ' terakhir'));
+      info.append(kepala, A.nilai.penggaris(k, v), el('p', 'muted', 'Untuk lulus ' + kecil(butuhSoal(k, pg)) + (t > pg ? ' Untuk target ' + kecil(butuhSoal(k, t)) : '')));
       m.append(info);
     }
     setelan.append(m);

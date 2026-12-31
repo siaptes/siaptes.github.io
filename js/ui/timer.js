@@ -5,7 +5,7 @@
   const A = window.APP;
   const { el, state, app } = A;
   const { anjuran, batas, jam } = window.WAKTU;
-  let detak = null, hitung = 0, sejak = 0, nomor = 0, paketEl, soalEl;
+  let detak = null, hitung = 0, sejak = 0, nomor = 0, paketEl, soalEl, garisEl;
 
   function catat() {
     const kini = Date.now();
@@ -26,6 +26,7 @@
     paketEl.classList.toggle('lewat', sisa <= 0);
     soalEl.textContent = (state.ans[state.i] && !A.sedangUjian() ? 'Selesai ' : 'Soal ini ') + jam(ms / 1000) + ' / ' + jam(saran);
     soalEl.classList.toggle('lewat', ms / 1000 > saran);
+    garisEl.style.width = Math.min(100, ms / 10 / saran) + '%'; garisEl.classList.toggle('lewat', ms / 1000 > saran);
   }
   function jalan() {
     if (detak || app.dataset.view !== 'quiz') return;
@@ -36,7 +37,9 @@
   function kotak() {
     const d = el('div', 'waktu'); d.setAttribute('role', 'timer');
     paketEl = el('b'); soalEl = el('span'); soalEl.title = 'Waktu soal ini / waktu yang dianjurkan';
-    d.append(paketEl, soalEl); tulis();
+    // Garis di bawah timer: waktu soal ini terhadap anjuran.
+    garisEl = el('i', 'waktu-garis');
+    d.append(paketEl, soalEl, garisEl); tulis();
     return d;
   }
   document.addEventListener('visibilitychange', () => {

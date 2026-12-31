@@ -4,7 +4,6 @@
   const { el, state, NAMA, SUBS } = A;
   const { app } = A;
   const { skor: score, maks } = window.DRILL;
-  const { UJIAN, selisih, jepit } = window.NILAI;
 
   function buka(qs) { A.timer.berhenti(); A.sesi.lepas(); state.qs = qs; state.i = 0; state.ans = []; state.pakai = []; state.saved = false; kuis(); }
   function mulai() { buka(window.DRILL.build(state.paket, state.materi)); }
@@ -33,21 +32,22 @@
       window.RIWAYAT.tambah({ t: Date.now(), parsial: true, ...hasilPerSoal() });
       A.menu();
     };
-    nav.append(menu, el('div', 'count', 'Soal ' + (state.i + 1) + ' dari ' + state.qs.length));
-    const top = el('div', 'top'); top.append(el('div', 'tag', NAMA[q.sub] + ' · ' + q.bab));
-    const prog = el('div', 'prog'); const pb = el('div', 'prog-b'); pb.style.width = ((state.i + (done ? 1 : 0)) / state.qs.length) * 100 + '%'; prog.append(pb);
-    app.append(nav, A.timer.kotak(), top, prog);
+    nav.append(menu, A.timer.kotak());
+    app.append(nav, numberMap());
+    { const cur = document.querySelector('.mchip.cur'); if (cur) { const m = cur.parentNode; m.scrollLeft = cur.offsetLeft - m.clientWidth / 2 + cur.offsetWidth / 2; m.scrollTop = cur.offsetTop - 4; } }
     if (!ujian) { const sj = skorJalan(q.sub); if (sj) app.append(sj); }
-    app.append(numberMap());
-    { const cur = document.querySelector('.mchip.cur'); if (cur && cur.scrollIntoView) { const m = cur.parentNode; m.scrollLeft = cur.offsetLeft - m.clientWidth / 2 + cur.offsetWidth / 2; } }
 
     const card = el('section', 'card');
-    card.append(el('p', 'qtext', q.q));
+    const kepala = el('div', 'soal-kepala'), ket = el('div');
+    ket.append(el('div', 'tag', NAMA[q.sub] + ' · ' + A.judul(q.bab)), el('div', 'count', 'Soal ' + (state.i + 1) + ' dari ' + state.qs.length));
+    const no = el('span', 'soal-no', String(state.i + 1)); no.setAttribute('aria-hidden', 'true');
+    kepala.append(no, ket);
+    card.append(kepala, el('p', 'qtext', q.q));
     if (q.fig) { const fw = el('div', 'figwrap'); fw.innerHTML = q.fig; card.append(fw); }
     const list = el('div', 'opts' + (q.opts[0].svg ? ' figopts' : ''));
     q.opts.forEach((o, i) => {
       const b = el('button', 'opt' + (o.svg ? ' figopt' : ''));
-      const tx = el('span', 'otx'); if (o.svg) tx.innerHTML = o.svg; else tx.textContent = o.t;
+      const tx = el('span', 'otx'); if (o.svg) tx.innerHTML = o.svg; else tx.append(el('span', 'teks', o.t));
       b.append(el('span', 'ltr', A.LETTERS[i]), tx);
       if (ujian) b.setAttribute('aria-pressed', String(!!done && done.pick === i));
       b.onclick = () => (ujian ? pilih(i) : choose(i));
@@ -57,12 +57,10 @@
     app.append(card);
 
     const fb = el('div', 'fb'); fb.id = 'fb'; app.append(fb);
-    if (done && !ujian) paint(); else if (!ujian) {
-      const skip = el('button', 'link skip', 'Menyerah, tampilkan jawaban'); skip.onclick = () => choose(-1);
-      app.append(skip);
-    }
+    if (done && !ujian) paint();
     app.append(controls());
-    app.append(el('p', 'pintasan', 'Keyboard: A sampai E menjawab, panah kiri dan kanan pindah soal.'));
+    const pintas = el('p', 'pintasan'); pintas.append(el('kbd', null, 'A'), ' sampai ', el('kbd', null, 'E'), ' menjawab', el('span', 'jeda'), el('kbd', null, '←'), ' ', el('kbd', null, '→'), ' pindah soal');
+    app.append(pintas);
     A.timer.jalan();
     A.sesi.simpan();
     window.scrollTo(0, 0);
@@ -74,25 +72,27 @@
     let skor = 0;
     state.qs.forEach((q, i) => { if (q.sub === k) skor += score(q, state.ans[i]) * (k === 'tkp' ? 1 : 5); });
     const d = el('div', 'skorjalan'); d.append(el('b', null, 'Skor ' + NAMA[k] + ': ' + skor));
-    [['Passing grade', UJIAN[k].pass], ['Target', jepit(k, A.target[k])]].forEach(([nama, batas]) => {
-      d.append(el('span', skor >= batas ? 'kl-ok' : '', nama + ' ' + batas + ': ' + selisih(skor, batas)));
-    });
+    d.append(A.nilai.penggaris(k, skor));
     return d;
   }
 
   function controls() {
     const w = el('div', 'actions');
-    const prev = el('button', 'ghost half', '‹ Sebelumnya');
-    prev.disabled = state.i === 0;
-    prev.onclick = () => { state.i--; kuis(); };
-    const last = state.i + 1 === state.qs.length;
-    const next = el('button', 'primary half', last ? 'Lihat hasil' : 'Berikutnya ›');
+    const last = state.i + 1 === state.qs.length, siap = state.ans[state.i] || A.sedangUjian();
+    if (state.i > 0) {
+      const prev = el('button', 'ghost mundur', 'Sebelumnya');
+      prev.onclick = () => { state.i--; kuis(); };
+      w.append(prev);
+    }
+    // Biru hanya kalau soal ini sudah dijawab. Sebelum itu yang utama adalah opsinya.
+    const next = el('button', (siap ? 'primary' : 'ghost') + ' half', last ? 'Lihat hasil' : siap ? 'Berikutnya, soal\u00a0' + (state.i + 2) : 'Lewati ke soal\u00a0' + (state.i + 2));
     next.onclick = () => { if (last) selesai(next); else { state.i++; kuis(); } };
-    w.append(prev, next);
-    if (state.ans[state.i] || A.sedangUjian()) w.classList.add('dock');
-    const wrap = document.createDocumentFragment();
-    const fin = el('button', 'link skip', 'Selesai, lihat hasil sekarang'); fin.onclick = () => selesai(fin);
-    wrap.append(w, fin);
+    w.append(next);
+    if (siap) w.classList.add('dock');
+    const wrap = document.createDocumentFragment(), bawah = el('div', 'bawah');
+    if (!siap) { const skip = el('button', 'link', 'Buka jawabannya'); skip.onclick = () => choose(-1); bawah.append(skip); }
+    if (!last) { const fin = el('button', 'link', 'Selesai di sini, lihat hasil'); fin.onclick = () => selesai(fin); bawah.append(fin); }
+    wrap.append(w, bawah);
     return wrap;
   }
 
@@ -112,9 +112,10 @@
       if (i === state.i) cls += ' cur';
       if (a && A.sedangUjian()) cls += ' isi'; else if (a) cls += a.pick < 0 ? ' sk' : score(q, a) === maks(q) ? ' ok' : q.sub === 'tkp' ? ' md' : ' no';
       if (i > 0 && state.qs[i - 1].sub !== q.sub) cls += ' gap';
-      const b = el('button', cls, String(i + 1));
-      b.title = NAMA[q.sub] + ' · ' + q.bab;
-      b.setAttribute('aria-label', 'Soal ' + (i + 1) + (a ? ', sudah dijawab' : ''));
+      const b = el('button', cls); b.append(el('span', null, String(i + 1)), el('i', null, a ? (a.pick < 0 ? '–' : A.LETTERS[a.pick]) : ''));
+      b.title = NAMA[q.sub] + ' · ' + A.judul(q.bab);
+      const nilai = !a ? '' : A.sedangUjian() ? ', dijawab ' + A.LETTERS[a.pick] : a.pick < 0 ? ', dilewati' : q.sub === 'tkp' ? ', skor ' + score(q, a) : score(q, a) ? ', benar' : ', salah';
+      b.setAttribute('aria-label', 'Soal ' + (i + 1) + nilai);
       if (i === state.i) b.setAttribute('aria-current', 'true'); else b.tabIndex = -1;
       b.onclick = () => { state.i = i; kuis(); };
       m.append(b);
@@ -131,7 +132,8 @@
   function pilih(i) {
     state.ans[state.i] = { pick: i };
     document.querySelectorAll('.opt').forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
-    document.querySelector('.mchip.cur').classList.add('isi');
+    const c = document.querySelector('.mchip.cur'); c.classList.add('isi'); c.querySelector('i').textContent = A.LETTERS[i];
+    c.setAttribute('aria-label', 'Soal ' + (state.i + 1) + ', dijawab ' + A.LETTERS[i]);
     A.sesi.simpan();
   }
 
@@ -164,7 +166,7 @@
       const mine = k === a.pick, key = q.sub === 'tkp' ? q.opts[k].score === 5 : q.opts[k].ok;
       if (!mine && !key) { b.hidden = true; others.push(b); return; }
       const kunci = q.sub === 'tkp' ? 'Skor tertinggi' : 'Kunci';
-      const tag = el('div', 'otag', mine && key ? '✓ Jawaban Anda · ' + kunci.toLowerCase() : mine ? '✗ Jawaban Anda' : '✓ ' + kunci);
+      const tag = el('div', 'otag', mine && key ? 'Jawabanmu, ' + kunci.toLowerCase() : mine ? 'Jawabanmu' : kunci);
       const poin = b.querySelector('.otx .s'); if (poin) tag.append(' ', poin);
       b.querySelector('.otx').prepend(tag);
     });
@@ -181,8 +183,11 @@
 
     const fb = document.getElementById('fb');
     const head = a.pick < 0 ? 'Dilewati' : q.sub === 'tkp' ? (sc === 5 ? 'Skor 5: pilihan terbaik' : 'Kamu dapat skor ' + sc + ' dari 5') : sc ? 'Benar' : 'Salah';
+    const huruf = A.LETTERS[q.opts.findIndex((o) => (q.sub === 'tkp' ? o.score === 5 : o.ok))];
     fb.className = 'fb show ' + (a.pick >= 0 && sc === maks(q) ? 'good' : 'bad');
-    fb.append(el('strong', null, head));
+    const kepala = el('strong', null, head);
+    if (sc !== maks(q)) kepala.append(el('span', null, (q.sub === 'tkp' ? ', terbaik ' : ', kuncinya ') + huruf));
+    fb.append(kepala);
     fb.append(el('div', 'lab', 'Pembahasan'), el('p', 'ex', q.e));
     { const vz = A.bahas.ilustrasi(q); if (vz) fb.append(vz); }
     fb.append(A.bahas.caraCepat(q));

@@ -2,7 +2,7 @@
 (function () {
   const A = window.APP;
   const { el, state, NAMA, SUBS } = A;
-  const { UJIAN, MIN_TOTAL, MAX_TOTAL, bagi, nilaiTes, jepit, butuh, butuhSoal, perBab, kuatLemah } = window.NILAI;
+  const { UJIAN, MIN_TOTAL, MAX_TOTAL, bagi, nilaiTes, jepit, butuh, butuhSoal, selisih, perBab, kuatLemah } = window.NILAI;
 
   let petaSoal = null;
   const soalById = () => petaSoal || (petaSoal = window.DRILL.semua());
@@ -15,7 +15,7 @@
       const x = kuatLemah(daftar.filter((b) => b.sub === k), min);
       if (!daftar.some((b) => b.sub === k)) return;
       const blok = el('div', 'kl'); blok.append(el('b', null, NAMA[k]));
-      const tulis = (cls, judul, list) => { if (list.length) blok.append(el('div', cls, judul + ': ' + list.slice(0, 3).map((b) => b.bab + ' (' + b.benar + '/' + b.total + ')').join(', '))); };
+      const tulis = (cls, judul, list) => { if (list.length) blok.append(el('div', cls, judul + ': ' + list.slice(0, 3).map((b) => A.judul(b.bab) + ' (' + b.benar + '/' + b.total + ')').join(', '))); };
       tulis('kl-no', 'Lemah', x.lemah);
       tulis('kl-ok', 'Kuat', x.kuat);
       if (!x.dinilai) blok.append(el('div', 'muted', 'Belum cukup jawaban untuk dinilai.'));
@@ -105,6 +105,21 @@
     const t = el('i', 'tuju'); t.style.left = (target / maks) * 100 + '%';
     bar.append(isi, g, t); return bar;
   }
+  // Penggaris skor satu tes: garis batas lulus (label di atas) dan target (label di bawah). nilai null = belum ada skor.
+  function penggaris(k, nilai) {
+    const { pass, max } = UJIAN[k], t = jepit(k, A.target[k]);
+    const p = el('div', 'garisan');
+    const isi = el('i', 'garisan-isi' + (nilai >= pass ? ' ok' : '')); isi.style.width = (Math.max(0, nilai || 0) / max) * 100 + '%';
+    const tanda = (cls, nama, batas) => {
+      const x = (batas / max) * 100, d = el('span', 'garisan-tanda ' + cls + (x > 50 ? ' kiri' : ''));
+      d.style.left = x + '%';
+      d.append(el('b', null, nama + ' ' + batas), nilai == null ? '' : ' ' + selisih(nilai, batas));
+      return d;
+    };
+    p.append(tanda('lulus', 'Lulus', pass), el('span', 'garisan-rel'), tanda('tuju', 'Target', t));
+    p.querySelector('.garisan-rel').append(isi);
+    return p;
+  }
   function targetBox(runs) {
     const r = ringkas(runs);
     const box = el('section', 'blok');
@@ -183,5 +198,5 @@
     return box;
   }
 
-  A.nilai = { babBox, skorCard, grafikBox, targetBox, kuatLemahBox, waktuBox, histBox };
+  A.nilai = { babBox, penggaris, skorCard, grafikBox, targetBox, kuatLemahBox, waktuBox, histBox };
 })();
