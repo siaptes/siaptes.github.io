@@ -5,9 +5,19 @@
   const { app } = A;
   const { skor: score, maks } = window.DRILL;
 
-  function buka(qs) { A.timer.berhenti(); A.sesi.lepas(); state.qs = qs; state.i = 0; state.ans = []; state.pakai = []; state.saved = false; kuis(); }
+  function buka(qs) { A.timer.berhenti(); A.sesi.lepas(); state.qs = qs; state.i = 0; state.ans = []; state.pakai = []; state.ragu = []; state.saved = false; kuis(); }
   function mulai() { buka(window.DRILL.build(state.paket, state.materi)); }
   function ulang(qs) { state.materi = 'salah'; buka(qs); }
+
+  // Latihan satu bab: yang terakhir salah dulu, lalu yang belum pernah dijawab, lalu sisanya.
+  function latihTopik(sub, bab) {
+    const salah = window.RIWAYAT.belumBenar(), pernah = new Set(window.RIWAYAT.daftar().flatMap((r) => r.benar || []));
+    const urut = (q) => (salah.has(q.id) ? 0 : pernah.has(q.id) ? 2 : 1);
+    const qs = [...window.DRILL.semua().values()].filter((q) => q.sub === sub && q.bab === bab)
+      .map((q) => [urut(q), Math.random(), q]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).slice(0, A.SOAL_TOPIK).map((x) => x[2]);
+    // Bisa dimulai dari Nilai saya; keluarnya ke tab Latihan, tempat kartu Lanjutkan.
+    state.tab = 'latihan'; state.materi = 'topik'; buka(qs);
+  }
 
   function hasilPerSoal(s = state) {
     const salah = [], benar = [];
@@ -48,7 +58,7 @@
     const kepala = el('div', 'soal-kepala'), ket = el('div');
     ket.append(el('h1', 'tag', NAMA[q.sub] + ' · ' + A.judul(q.bab)), el('div', 'count', 'Soal ' + (state.i + 1) + ' dari ' + state.qs.length));
     const no = el('span', 'soal-no', String(state.i + 1)); no.setAttribute('aria-hidden', 'true');
-    kepala.append(no, ket);
+    kepala.append(no, ket); if (ujian) kepala.append(tombolRagu());
     card.append(kepala, el('p', 'qtext', q.q));
     if (q.fig) { const fw = el('div', 'figwrap'); fw.innerHTML = q.fig; card.append(fw); }
     const list = el('div', 'opts' + (q.opts[0].svg ? ' figopts' : ''));
@@ -87,6 +97,17 @@
     return d;
   }
 
+  // Mode ujian: menandai soal yang masih ragu, supaya mudah ditemukan lagi di daftar nomor.
+  function tombolRagu() {
+    const b = el('button', 'ragu', 'Ragu-ragu'); b.setAttribute('aria-pressed', String(!!state.ragu[state.i]));
+    b.onclick = () => {
+      const on = state.ragu[state.i] = !state.ragu[state.i], c = document.querySelector('.mchip.cur');
+      b.setAttribute('aria-pressed', String(on)); c.classList.toggle('tanda', on); c.setAttribute('aria-label', namaNomor(state.i));
+      A.sesi.simpan();
+    };
+    return b;
+  }
+
   // Kaki layar: Sebelumnya, Buka jawabannya, dan Lewati satu kelompok; Selesai dan pintasan di bawahnya.
   function controls() {
     const w = el('div', 'actions'), kaki = el('div', 'kaki');
@@ -117,18 +138,19 @@
         batal: 'Kembali ke soal', ya: 'Lihat hasil', aksi: () => A.hasil(),
       });
     }
+    const ragu = state.qs.filter((q, i) => state.ragu[i]).length;
     A.tanya({
-      judul: 'Selesaikan ujian?', isi: (kosong ? kosong + ' soal belum dijawab. ' : 'Semua soal sudah dijawab. ') + 'Setelah ini jawaban tidak bisa diubah.',
-      batal: 'Kembali ke soal', ya: 'Selesai', aksi: () => A.hasil(),
+      judul: 'Selesaikan ujian?', isi: (kosong ? kosong + ' soal belum dijawab. ' : 'Semua soal sudah dijawab. ') + (ragu ? ragu + ' soal masih ditandai ragu-ragu. ' : '') + 'Setelah ini jawaban tidak bisa diubah.',
+      batal: ragu ? 'Cek yang ragu' : 'Kembali ke soal', aksiBatal: ragu ? () => { state.i = state.ragu.indexOf(true); kuis(); } : null, ya: 'Selesai', aksi: () => A.hasil(),
     });
   }
 
   // Nama tombol nomor memuat teks yang terlihat, misalnya "1 A", supaya bisa dipanggil lewat kontrol suara (WCAG 2.5.3).
   function namaNomor(i) {
-    const q = state.qs[i], a = state.ans[i];
-    if (!a) return 'Soal ' + (i + 1);
+    const q = state.qs[i], a = state.ans[i], ragu = A.sedangUjian() && state.ragu[i] ? ', ragu-ragu' : '';
+    if (!a) return 'Soal ' + (i + 1) + ragu;
     const status = A.sedangUjian() ? 'dijawab' : a.pick < 0 ? 'dilewati' : q.sub === 'tkp' ? 'skor ' + score(q, a) : score(q, a) ? 'benar' : 'salah';
-    return 'Soal ' + (i + 1) + ' ' + (a.pick < 0 ? '–' : A.LETTERS[a.pick]) + ', ' + status;
+    return 'Soal ' + (i + 1) + ' ' + (a.pick < 0 ? '–' : A.LETTERS[a.pick]) + ', ' + status + ragu;
   }
 
   // Deretan nomor soal: klik untuk loncat ke soal mana pun (tanpa mengunci jawaban).
@@ -139,6 +161,7 @@
       let cls = 'mchip';
       if (i === state.i) cls += ' cur';
       if (a && A.sedangUjian()) cls += ' isi'; else if (a) cls += a.pick < 0 ? ' sk' : score(q, a) === maks(q) ? ' ok' : q.sub === 'tkp' ? ' md' : ' no';
+      if (state.ragu[i] && A.sedangUjian()) cls += ' tanda';
       if (i > 0 && state.qs[i - 1].sub !== q.sub) cls += ' gap';
       const b = el('button', cls); b.append(el('span', null, String(i + 1)), ' ', el('i', null, a ? (a.pick < 0 ? '–' : A.LETTERS[a.pick]) : ''));
       b.title = NAMA[q.sub] + ' · ' + A.judul(q.bab);
@@ -225,5 +248,6 @@
   A.keluarKuis = keluarKuis;
   A.mulai = mulai;
   A.ulang = ulang;
+  A.latihTopik = latihTopik;
   A.hasilPerSoal = hasilPerSoal;
 })();

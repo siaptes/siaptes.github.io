@@ -31,6 +31,9 @@ button:disabled { cursor: not-allowed; }
 .kl { margin-top: 12px; font-size: 14px; }
 .kl-ok { color: var(--good); font-size: 14px; }
 .kl-no { color: var(--bad); font-size: 14px; }
+.kl-baris { display: flex; padding: 4px 0; justify-content: space-between; align-items: center; gap: 12px; border-bottom: 1px dashed var(--line); }
+.kl-baris + .kl-ok, .kl-baris + .muted { margin-top: 8px; }
+.kl-baris .link { flex: none; min-height: 44px; font-size: 14px; }
 /* Pop up tanya: di tengah layar, dan di HP menempel di bawah supaya terjangkau jempol. */
 .tanya { width: min(420px, calc(100% - 32px)); padding: 20px; overscroll-behavior: contain; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--card); color: var(--ink); }
 .tanya::backdrop { background: var(--tirai); }

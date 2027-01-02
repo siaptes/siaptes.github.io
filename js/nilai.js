@@ -2,10 +2,11 @@
 (function () {
   // Skor ujian per tes: nilai maksimal dan batas lulus (formasi umum).
   const UJIAN = { twk: { max: 150, pass: 65 }, tiu: { max: 175, pass: 80 }, tkp: { max: 225, pass: 166 } };
-  // Latihan yang terlalu pendek atau bukan paket (materi lama, tambahan, ulang salah) tidak dihitung sebagai nilai tes.
+  const BUKAN_PAKET = ['lama', 'tambahan', 'salah', 'topik'];
+  // Latihan yang terlalu pendek atau bukan paket (materi lama, tambahan, ulang salah, topik) tidak dihitung sebagai nilai tes.
   const nilaiTes = (r, sub) => {
     const x = (r.by || {})[sub];
-    if (!x || !x.m || x.n < 15 || ['lama', 'tambahan', 'salah'].includes(r.materi)) return null;
+    if (!x || !x.m || x.n < 15 || BUKAN_PAKET.includes(r.materi)) return null;
     return Math.round((x.s / x.m) * UJIAN[sub].max);
   };
   // Latihan Mode belajar yang berhenti di tengah tidak dihitung sebagai nilai. Catatan sebelum ada penanda parsial
@@ -36,6 +37,15 @@
   const selisih = (skor, batas) => (skor >= batas ? (skor > batas ? 'sudah lewat ' + (skor - batas) : 'pas tercapai') : 'kurang ' + (batas - skor));
   const terakhir = (runs, sub) => [...runs].sort((a, b) => b.t - a.t).map((r) => nilaiTes(r, sub)).find((v) => v != null);
 
+  // Nilai tertinggi satu paket untuk materi yang dipilih, atau null kalau belum pernah. Satu tes juga diambil dari Simulasinya, karena soalnya sama.
+  function terbaik(runs, paket, materi) {
+    const subs = materi === 'sim' ? SUBS : [materi];
+    const v = runs.filter((r) => r.paket === paket && (r.materi === 'sim' || r.materi === materi)).map((r) => subs.map((k) => nilaiTes(r, k))).filter((x) => x.every((n) => n != null));
+    if (!v.length) return null;
+    const jumlah = (x) => x.reduce((a, b) => a + b, 0), lulus = (x) => subs.every((k, i) => x[i] >= UJIAN[k].pass);
+    return { nilai: Math.max(...v.map(jumlah)), kali: v.length, lulus: v.some(lulus) };
+  }
+
   // Perkiraan jumlah latihan lagi sampai target, dari kenaikan rata-rata 8 latihan terakhir (garis lurus).
   function butuh(runs, sub, target) {
     const v = [...runs].sort((a, b) => a.t - b.t).map((r) => nilaiTes(r, sub)).filter((x) => x != null).slice(-8);
@@ -65,5 +75,5 @@
     return { dinilai: cukup.length, lemah: cukup.filter((x) => x.p < 60), kuat: cukup.filter((x) => x.p >= 75).reverse() };
   };
 
-  window.NILAI = { UJIAN, MIN_TOTAL, MAX_TOTAL, bagi, selisih, terakhir, butuhSoal, nilaiTes, tuntas, jepit, butuh, perBab, kuatLemah };
+  window.NILAI = { UJIAN, BUKAN_PAKET, MIN_TOTAL, MAX_TOTAL, bagi, selisih, terakhir, terbaik, butuhSoal, nilaiTes, tuntas, jepit, butuh, perBab, kuatLemah };
 })();

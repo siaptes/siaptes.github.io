@@ -16,7 +16,15 @@
       if (!daftar.some((b) => b.sub === k)) return;
       const blok = el('div', 'kl'); blok.append(el('b', null, NAMA[k]));
       const tulis = (cls, judul, list) => { if (list.length) blok.append(el('div', cls, judul + ': ' + list.slice(0, 3).map((b) => A.judul(b.bab) + ' (' + b.benar + '/' + b.total + ')').join(', '))); };
-      tulis('kl-no', 'Lemah', x.lemah);
+      // Bab lemah: tiap baris langsung bisa dilatih.
+      if (x.lemah.length) blok.append(el('div', 'kl-no', 'Lemah'));
+      x.lemah.slice(0, 3).forEach((b) => {
+        const r = el('div', 'kl-baris'), ket = el('span', null, A.judul(b.bab) + ' (' + b.benar + '/' + b.total + ')');
+        const n = Math.min(A.SOAL_TOPIK, [...soalById().values()].filter((q) => q.sub === b.sub && q.bab === b.bab).length);
+        const t = el('button', 'link', 'Latih ' + n + ' soal'); t.append(el('span', 'sr', ' ' + A.judul(b.bab)));
+        t.onclick = () => A.latihTopik(b.sub, b.bab);
+        r.append(ket, t); blok.append(r);
+      });
       tulis('kl-ok', 'Kuat', x.kuat);
       if (!x.dinilai) blok.append(el('div', 'muted', 'Belum cukup jawaban untuk dinilai.'));
       else if (!x.lemah.length && !x.kuat.length) blok.append(el('div', 'muted', 'Bab yang sudah dinilai masih sedang (60 sampai 74%).'));
@@ -163,7 +171,7 @@
     if (!runs.length) { box.append(el('p', 'muted', 'Belum ada. Riwayat muncul di sini setelah kamu menekan "Lihat hasil" di akhir latihan.')); return box; }
     runs.slice(0, state.semuaRiwayat ? runs.length : 5).forEach((r) => {
       const d = new Date(r.t);
-      const lab = d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }) + ' · ' + (r.materi === 'lama' ? 'Materi lama' : r.materi === 'tambahan' ? 'Materi tambahan' : r.materi === 'salah' ? 'Soal salah' : 'Paket ' + r.paket + ' ' + ({ sim: 'Simulasi 110', all: 'Latihan pendek', tiu: 'TIU', twk: 'TWK', tkp: 'TKP' }[r.materi] || '')) + (r.mode === 'ujian' ? ' · Mode ujian' : '');
+      const lab = d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }) + ' · ' + (r.materi === 'lama' ? 'Materi lama' : r.materi === 'tambahan' ? 'Materi tambahan' : r.materi === 'salah' ? 'Soal salah' : r.materi === 'topik' ? 'Topik ' + A.judul(r.bab || 'campuran') : 'Paket ' + r.paket + ' ' + ({ sim: 'Simulasi 110', all: 'Latihan pendek', tiu: 'TIU', twk: 'TWK', tkp: 'TKP' }[r.materi] || '')) + (r.mode === 'ujian' ? ' · Mode ujian' : '');
       const nilai = SUBS.map((k) => nilaiTes(r, k));
       const sc = Object.keys(r.by || {}).map((k) => { const v = nilaiTes(r, k); return NAMA[k] + ' ' + (v == null ? Math.round((r.by[k].s / r.by[k].m) * 100) + '%' : v); }).join(' · ');
       const row = el('div', 'hrow'), kiri = el('div');

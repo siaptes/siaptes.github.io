@@ -4,13 +4,13 @@
   const { el, state, NAMA, SUBS } = A;
   const { app } = A;
   const { skor: score, maks } = window.DRILL;
-  const { UJIAN, MAX_TOTAL, selisih } = window.NILAI;
+  const { UJIAN, BUKAN_PAKET, MAX_TOTAL, selisih } = window.NILAI;
 
   const detikTotal = () => state.pakai.reduce((x, y) => x + (y || 0), 0) / 1000;
   function simpan(by, bad, parsial) {
     const waktu = { total: Math.round(detikTotal()), sub: Object.fromEntries(window.WAKTU.rataRata(state.qs, state.ans, state.pakai).map(({ sub, n, rata, saran }) => [sub, { n, rata, saran }])) };
     const weak = {}; bad.forEach(({ q }) => { weak[q.bab] = (weak[q.bab] || 0) + 1; });
-    const rec = { ...A.hasilPerSoal(), t: Date.now(), paket: state.paket, materi: state.materi, by: Object.fromEntries(Object.keys(by).map((k) => [k, { s: by[k].s, m: by[k].m, n: by[k].n }])), weak, waktu, ...(state.ujian && { mode: 'ujian' }), ...(parsial && { parsial: true }) };
+    const rec = { ...A.hasilPerSoal(), t: Date.now(), paket: state.paket, materi: state.materi, ...(state.materi === 'topik' && { bab: state.qs[0].bab }), by: Object.fromEntries(Object.keys(by).map((k) => [k, { s: by[k].s, m: by[k].m, n: by[k].n }])), weak, waktu, ...(state.ujian && { mode: 'ujian' }), ...(parsial && { parsial: true }) };
     window.RIWAYAT.tambah(rec);
   }
 
@@ -45,7 +45,7 @@
     app.dataset.view = 'result';
     document.title = 'Hasil · Siap Tes';
     app.replaceChildren();
-    const hd = el('header', 'hero'); hd.append(el('h1', null, state.materi === 'lama' ? 'Hasil Materi Lama' : state.materi === 'tambahan' ? 'Hasil Materi Tambahan' : state.materi === 'salah' ? 'Hasil Ulang Soal Salah' : state.materi === 'sim' ? 'Hasil Simulasi Paket ' + state.paket : 'Hasil Paket ' + state.paket)); app.append(hd);
+    const hd = el('header', 'hero'); hd.append(el('h1', null, state.materi === 'lama' ? 'Hasil Materi Lama' : state.materi === 'tambahan' ? 'Hasil Materi Tambahan' : state.materi === 'salah' ? 'Hasil Ulang Soal Salah' : state.materi === 'topik' ? 'Hasil Latihan Topik' : state.materi === 'sim' ? 'Hasil Simulasi Paket ' + state.paket : 'Hasil Paket ' + state.paket)); app.append(hd);
     // Mode belajar yang berhenti di tengah: soal kosong tidak dihitung salah dan tidak ada putusan lulus.
     const by = {}, bad = [], dijawab = state.ans.filter(Boolean).length, parsial = dijawab < state.qs.length;
     state.qs.forEach((q, i) => {
@@ -54,7 +54,7 @@
       s.s += sc; s.m += mx; s.n++; if (!a) s.kosong++; else if (a.pick < 0) s.skip++;
       if (a && sc < mx) bad.push({ q, a, i });
     });
-    const skala = !parsial && !['lama', 'tambahan', 'salah'].includes(state.materi), tes = Object.keys(by);
+    const skala = !parsial && !BUKAN_PAKET.includes(state.materi), tes = Object.keys(by);
     const nilai = (k) => Math.round((by[k].s / by[k].m) * (skala ? UJIAN[k].max : 100));
     const sum = el('section', 'card nilai-akhir');
     // Putusan: satu kalimat dan satu angka besar. Rinciannya per tes di bawah.
@@ -80,10 +80,11 @@
     });
     if (skala) sum.append(el('p', 'muted', 'Ini perkiraan: persentase benar dikali nilai maksimal tiap tes. Soalnya buatan sendiri, jadi hanya untuk gambaran.'));
 
+    // Dicatat sebelum lembar jawaban digambar, supaya Mode ujian langsung menampilkan benar dan salahnya.
+    if (!state.saved) { state.saved = true; simpan(by, bad, parsial); A.sesi.hapus(); }
     const lembar = el('section', 'card lembar');
     lembar.append(el('h2', null, 'Lembar jawabanmu'), el('p', 'muted', 'Bulat = benar, kotak = belum tepat, garis putus = dilewati. Tekan nomor untuk membuka soalnya.'), A.numberMap());
     app.append(sum, lembar);
-    if (!state.saved) { state.saved = true; simpan(by, bad, parsial); A.sesi.hapus(); }
 
     const kl = el('section', 'card');
     kl.append(el('h2', null, 'Kuat dan lemah di latihan ini'), A.nilai.babBox(state.qs.map((q, i) => ({ sub: q.sub, bab: q.bab, benar: score(q, state.ans[i]) === maks(q) })).filter((x, i) => state.ans[i]), 2));
@@ -129,7 +130,7 @@
 
     // Tombol utama: mengulang yang salah, karena itu yang paling menaikkan nilai.
     const w = el('div', 'actions'), kaki = el('div', 'kaki sebaris'), sebagian = bad.length && bad.length < state.qs.length;
-    const again = el('button', sebagian ? 'link' : 'primary half', state.materi === 'lama' ? 'Ulangi materi lama' : state.materi === 'tambahan' ? 'Ulangi materi tambahan' : state.materi === 'salah' ? 'Ulangi soal ini' : 'Ulangi paket ini'); again.onclick = state.materi === 'salah' ? () => A.ulang(state.qs) : A.mulai;
+    const again = el('button', sebagian ? 'link' : 'primary half', state.materi === 'lama' ? 'Ulangi materi lama' : state.materi === 'tambahan' ? 'Ulangi materi tambahan' : state.materi === 'salah' ? 'Ulangi soal ini' : state.materi === 'topik' ? 'Latihan topik ini lagi' : 'Ulangi paket ini'); again.onclick = state.materi === 'salah' ? () => A.ulang(state.qs) : state.materi === 'topik' ? () => A.latihTopik(state.qs[0].sub, state.qs[0].bab) : A.mulai;
     kaki.append(w);
     if (sebagian) {
       const redo = el('button', 'primary half', 'Ulangi ' + bad.length + ' soal yang salah'); redo.onclick = () => A.ulang(bad.map((x) => x.q));

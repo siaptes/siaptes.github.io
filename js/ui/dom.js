@@ -9,14 +9,16 @@
   try { target = JSON.parse(localStorage.getItem(LS_TARGET) || '{}') || {}; } catch (e) { /* pakai bawaan */ }
 
   // ans[i] = { pick: indeks opsi atau -1 jika dilewati }; pakai[i] = milidetik mengerjakan soal i
+  // ragu[i] = true kalau soal i ditandai ragu-ragu (hanya Mode ujian)
   // ujian: Mode ujian (jawaban bisa diganti, pembahasan setelah selesai); selain itu Mode belajar.
-  const state = { ujian, paket: 1, materi: 'sim', qs: [], i: 0, ans: [], pakai: [], saved: false, tab: 'latihan', semuaRiwayat: false };
+  const state = { ujian, paket: 1, materi: 'sim', qs: [], i: 0, ans: [], pakai: [], ragu: [], saved: false, tab: 'latihan', semuaRiwayat: false };
 
   window.APP = {
     app, el, state, target,
     NAMA: { tiu: 'TIU', twk: 'TWK', tkp: 'TKP' },
     SUBS: ['twk', 'tiu', 'tkp'],
     LETTERS: 'ABCDE',
+    SOAL_TOPIK: 10,
     // Nama bab untuk dibaca: 'NUMERIK - DERET ANGKA' menjadi 'Numerik: deret angka'.
     judul: (bab) => (bab[0] + bab.slice(1).toLowerCase()).replace(' - ', ': ').replace(/\btik\b/, 'TIK').replace('indonesia', 'Indonesia'),
     // Sedang mengerjakan dalam Mode ujian. Setelah selesai, layar soal kembali menampilkan pembahasan.

@@ -3,7 +3,7 @@
   const A = window.APP;
   const { el, state, NAMA, SUBS } = A;
   const { app } = A;
-  const { UJIAN, terakhir, butuhSoal, jepit } = window.NILAI;
+  const { UJIAN, MAX_TOTAL, BUKAN_PAKET, terakhir, terbaik, butuhSoal, jepit } = window.NILAI;
   const INFO = {
     all: 'Urutan: TIU, TWK, lalu TKP. 13 dari 21 soal TIU adalah numerik.',
     tiu: 'Tes Intelegensi Umum. Fokus numerik (berhitung, deret angka, perbandingan kuantitatif, soal cerita), plus penalaran induktif dan 6 soal figural (serial, analogi, matriks).',
@@ -44,7 +44,7 @@
     app.dataset.view = 'home';
     document.title = state.tab === 'nilai' ? 'Nilai saya · Siap Tes' : 'Siap Tes';
     if (state.tab === 'latihan') A.arah.keluar(); else A.arah.masuk();
-    if (['all', 'lama', 'tambahan', 'salah'].includes(state.materi)) state.materi = 'sim';
+    if (['all', ...BUKAN_PAKET].includes(state.materi)) state.materi = 'sim';
     app.replaceChildren();
     const tm = el('div', 'tema'); tm.setAttribute('role', 'group'); tm.setAttribute('aria-label', 'Tema');
     [['sistem', 'Sistem'], ['terang', 'Terang'], ['gelap', 'Gelap']].forEach(([k, t]) => {
@@ -81,15 +81,25 @@
     const box = el('div', 'langkah');
     box.append(el('h2', null, 'Pilih paket'));
     const row = el('div', 'chips paket');
+    // Nilai tertinggi tiap paket untuk materi yang dipilih. Sebelum ada nilai, tombolnya cukup nomor saja.
+    const top = Array.from({ length: window.DRILL.JUMLAH_PAKET }, (_, i) => terbaik(runs, i + 1, state.materi)), adaNilai = top.some(Boolean);
     for (let p = 1; p <= window.DRILL.JUMLAH_PAKET; p++) {
       const b = el('button', 'chip' + (state.paket === p ? ' on' : ''));
       const nama = el('span', 'chip-t'); nama.append(el('span', 'chip-awal', 'Paket '), String(p));
-      b.setAttribute('aria-label', 'Paket ' + p); b.setAttribute('aria-pressed', String(state.paket === p));
+      const n = top[p - 1];
+      b.setAttribute('aria-label', 'Paket ' + p + (!adaNilai ? '' : n ? ' ' + n.nilai + ' nilai tertinggi' : ' belum dikerjakan')); b.setAttribute('aria-pressed', String(state.paket === p));
       b.append(nama);
+      if (adaNilai) b.append(' ', el('span', 'chip-s', n ? String(n.nilai) : '–'));
       b.onclick = () => { state.paket = p; menu(); };
       row.append(b);
     }
     box.append(row);
+    if (adaNilai) {
+      const n = top[state.paket - 1], materi = state.materi === 'sim' ? 'Simulasi' : NAMA[state.materi], semua = state.materi === 'sim';
+      box.append(el('p', 'muted', 'Angka kecil = nilai ' + materi + ' tertinggi. Paket ' + state.paket + (n
+        ? ': ' + n.nilai + ' dari ' + (semua ? MAX_TOTAL : UJIAN[state.materi].max) + ', ' + (n.lulus ? 'sudah lulus' : 'belum lulus') + ', dikerjakan ' + n.kali + ' kali.'
+        : ' belum dikerjakan.')));
+    }
     setelan.append(box);
 
     const m = el('div', 'langkah');

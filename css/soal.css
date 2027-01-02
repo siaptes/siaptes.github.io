@@ -16,6 +16,13 @@
 .tiap .mchip.no { text-decoration: underline; text-underline-offset: 3px; }
 .map .mchip { display: grid; justify-items: center; align-content: center; gap: 3px; width: 34px; min-width: 34px; height: 52px; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--muted); font-size: 12px; line-height: 1.1; }
 .map .mchip i { display: grid; place-items: center; width: 24px; height: 24px; border: 1.5px solid var(--ring); border-radius: 50%; font-style: normal; font-size: 12px; font-weight: 700; }
+/* Ragu-ragu: tanda tanya kecil di pojok bulatan, dan kotak centang di kepala soal. */
+.map .mchip.tanda i { position: relative; }
+.map .mchip.tanda i::after { content: '?'; position: absolute; top: -7px; right: -8px; display: grid; place-items: center; width: 15px; height: 15px; border-radius: 4px; background: var(--ink); color: var(--card); font-size: 11px; line-height: 1; }
+.ragu { display: flex; flex: none; align-items: center; gap: 8px; min-height: 44px; margin-left: auto; padding: 0; border: 0; background: none; color: var(--ink); font-size: 14px; font-weight: 600; white-space: nowrap; }
+.ragu::before { content: ''; display: grid; place-items: center; width: 22px; height: 22px; border: 1.5px solid var(--ring); border-radius: 5px; font-size: 14px; font-weight: 800; line-height: 1; }
+.ragu:hover::before { border-color: var(--ink); }
+.ragu[aria-pressed=true]::before { content: '?'; border-color: var(--ink); background: var(--ink); color: var(--card); }
 .map .mchip:hover i { border-color: var(--ink); }
 .map .mchip.gap { margin-left: 14px; }
 .map .mchip.cur { background: var(--soft); color: var(--ink); font-weight: 800; }

@@ -17,6 +17,7 @@
       soal: state.qs.map((q) => [q.id, q.opts.map((o) => o.idx)]),
       pick: state.qs.map((q, i) => (state.ans[i] ? state.ans[i].pick : null)),
       pakai: state.qs.map((q, i) => Math.round(state.pakai[i] || 0)),
+      ragu: state.qs.map((q, i) => i).filter((i) => state.ragu[i]),
     };
     try { localStorage.setItem(LS, JSON.stringify(isi)); } catch (e) { /* abaikan */ }
   }
@@ -37,12 +38,12 @@
         return { ...q, opts };
       });
       const ans = qs.map((q, i) => (Number.isInteger(s.pick[i]) && s.pick[i] < q.opts.length ? { pick: s.pick[i] } : undefined));
-      return { t: s.t, ujian: s.ujian === true, paket: s.paket, materi: s.materi, i: qs[s.i] ? s.i : 0, qs, ans, pakai: qs.map((q, i) => Number(s.pakai[i]) || 0) };
+      return { t: s.t, ujian: s.ujian === true, paket: s.paket, materi: s.materi, i: qs[s.i] ? s.i : 0, qs, ans, pakai: qs.map((q, i) => Number(s.pakai[i]) || 0), ragu: qs.map((q, i) => (s.ragu || []).includes(i)) };
     } catch (e) { return null; }
   }
   function lanjut(s) {
-    const { ujian, paket, materi, i, qs, ans, pakai } = s;
-    Object.assign(state, { ujian, paket, materi, i, qs, ans, pakai, saved: false });
+    const { ujian, paket, materi, i, qs, ans, pakai, ragu } = s;
+    Object.assign(state, { ujian, paket, materi, i, qs, ans, pakai, ragu, saved: false });
     milik = true; A.kuis();
   }
 
@@ -52,7 +53,7 @@
     if (!s) return null;
     const { batas, jam } = window.WAKTU;
     const sisa = Math.max(0, batas(s.materi, s.qs) - s.pakai.reduce((a, b) => a + b, 0) / 1000);
-    const nama = { sim: 'Simulasi Paket ' + s.paket, all: 'Latihan pendek Paket ' + s.paket, lama: 'Materi lama', tambahan: 'Materi tambahan', salah: 'Ulang soal salah' }[s.materi] || A.NAMA[s.materi] + ' Paket ' + s.paket;
+    const nama = { sim: 'Simulasi Paket ' + s.paket, all: 'Latihan pendek Paket ' + s.paket, lama: 'Materi lama', tambahan: 'Materi tambahan', salah: 'Ulang soal salah', topik: 'Topik ' + A.judul(s.qs[0].bab) }[s.materi] || A.NAMA[s.materi] + ' Paket ' + s.paket;
     const c = el('section', 'card sesi'), w = el('div', 'actions');
     c.append(el('h2', null, 'Latihan belum selesai'), el('p', 'muted', nama + ' · Mode ' + (s.ujian ? 'ujian' : 'belajar') + '. Terjawab ' + s.ans.filter(Boolean).length + ' dari ' + s.qs.length + ', sisa waktu ' + jam(sisa) + '.'));
     const b = el('button', 'ghost half', 'Hapus'), l = el('button', 'primary half', 'Lanjutkan');

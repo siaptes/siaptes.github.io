@@ -7,12 +7,13 @@
   // Esc, klik di luar, dan tombol batal sama-sama menutup tanpa melakukan apa-apa.
   let kotak = null;
   const tutup = () => { if (kotak) { const k = kotak; kotak = null; k.close(); k.remove(); } };
-  function tanya({ judul, isi, ya, batal, bahaya, aksi }) {
+  // aksiBatal: opsional, dijalankan hanya kalau tombol batalnya yang ditekan.
+  function tanya({ judul, isi, ya, batal, bahaya, aksi, aksiBatal }) {
     tutup();
     const d = kotak = el('dialog', 'tanya'), h = el('h2', null, judul), p = el('p', null, isi), w = el('div', 'actions');
     h.id = 'tanya-judul'; p.id = 'tanya-isi'; d.setAttribute('aria-labelledby', h.id); d.setAttribute('aria-describedby', p.id);
     const tidak = el('button', 'ghost half', batal), jadi = el('button', 'primary half' + (bahaya ? ' bahaya' : ''), ya);
-    tidak.onclick = tutup;
+    tidak.onclick = () => { tutup(); if (aksiBatal) { aksiBatal(); A.fokusJudul(); } };
     jadi.onclick = () => { tutup(); aksi(); A.fokusJudul(); };
     d.oncancel = (e) => { e.preventDefault(); tutup(); };
     d.onclick = (e) => { if (e.target === d) tutup(); };
